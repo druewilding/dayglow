@@ -8,6 +8,8 @@ name: Deploy please
 # or name another one, e.g. v1.0.1, to roll back.
 #
 # Open dashboards notice the new version within the hour and reload themselves.
+#
+# The steps are shared: https://github.com/druewilding/workflows
 
 on:
   release:
@@ -16,7 +18,7 @@ on:
     inputs:
       version:
         type: string
-        description: Release to deploy (leave empty for the latest)
+        description: Release to deploy, or main (leave empty for the latest release)
         required: false
 
 permissions:
@@ -24,49 +26,13 @@ permissions:
   pages: write
   id-token: write
 
-# One deployment at a time, and never cut one off halfway
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - id: release
-        name: Choose the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.event.release.tag_name || inputs.version }}
-        run: |
-          tag="${VERSION:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}"
-          echo "Deploying $tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ steps.release.outputs.tag }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-      - run: npm run lint:check
-      - run: npm test
-      - run: npm run build
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+  deploy-please:
+    uses: druewilding/workflows/.github/workflows/deploy-please.yml@v1
+    with:
+      version: ${{ inputs.version }}
+      build: |
+        npm ci
+        npm run lint:check
+        npm test
+        npm run build
