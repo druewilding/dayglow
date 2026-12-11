@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "name": "Copenhagen",
+      "latitude": 55.67594,
+      "longitude": 12.56553,
+      "country": "Denmark",
+      "admin1": "Capital Region"
+    },
+    {
+      "name": "Copenhagen",
+      "latitude": 42.6,
+      "longitude": -75.67,
+      "country": "United States",
+      "admin1": "New York"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "data": {
+    "search": {
+      "issueCount": 4,
+      "nodes": [
+        {
+          "number": 42,
+          "title": "Add a world clock widget",
+          "url": "https://github.com/druewilding/dayglow/pull/42",
+          "isDraft": false,
+          "updatedAt": "2026-12-11T12:30:00Z",
+          "reviewDecision": "APPROVED",
+          "repository": {
+            "nameWithOwner": "druewilding/dayglow"
+          },
+          "author": {
+            "login": "druewilding",
+            "avatarUrl": ""
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "statusCheckRollup": {
+                    "state": "SUCCESS"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 7,
+          "title": "Make Tuesdays a bit more purple",
+          "url": "https://github.com/druewilding/daily-color/pull/7",
+          "isDraft": false,
+          "updatedAt": "2026-12-10T09:00:00Z",
+          "reviewDecision": "CHANGES_REQUESTED",
+          "repository": {
+            "nameWithOwner": "druewilding/daily-color"
+          },
+          "author": {
+            "login": "druewilding",
+            "avatarUrl": ""
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "statusCheckRollup": {
+                    "state": "FAILURE"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 128,
+          "title": "Draft: snap blocks together faster",
+          "url": "https://github.com/druewilding/klods/pull/128",
+          "isDraft": true,
+          "updatedAt": "2026-12-11T12:55:00Z",
+          "reviewDecision": "REVIEW_REQUIRED",
+          "repository": {
+            "nameWithOwner": "druewilding/klods"
+          },
+          "author": {
+            "login": "druewilding",
+            "avatarUrl": ""
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "statusCheckRollup": {
+                    "state": "PENDING"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

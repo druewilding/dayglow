@@ -1,0 +1,75 @@
+import { button, el, showToast } from "klods-js";
+
+/** "Good morning", "Good afternoon" … by the hour. */
+export function greeting(date, name = "") {
+  const hour = date.getHours();
+  const part = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return name ? `${part}, ${name}` : part;
+}
+
+/** The ISO week number: weeks start on Monday, and week 1 has the year's first Thursday. */
+export function isoWeek(date) {
+  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const weekday = day.getUTCDay() || 7;
+  day.setUTCDate(day.getUTCDate() + 4 - weekday);
+  const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
+  return Math.ceil(((day - yearStart) / 86400000 + 1) / 7);
+}
+
+export function createHeader({ onEdit, onAdd, onTidy, onSettings }) {
+  const hello = el("h1", { class: "dg-hello" }).render();
+  const today = el("p", { class: "dg-today" }).render();
+  const swatch = el("span", { class: "dg-swatch__dot", "aria-hidden": "true" }).render();
+  const hex = el("span", { class: "dg-swatch__hex" }).render();
+  const colorButton = el("button", { type: "button", class: "dg-swatch", title: "Today's color: click to copy" }, [
+    swatch,
+    hex,
+  ]).render();
+  colorButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(hex.textContent);
+      showToast({ variant: "success", duration: 2000 }, `Copied ${hex.textContent}`);
+    } catch {
+      // Copying isn't allowed here: nothing to do
+    }
+  });
+
+  const editButton = button({ class: "dg-pill", "data-action": "edit", onClick: () => onEdit() }, "Edit").render();
+  const element = el("header", { class: "dg-top" }, [
+    el("div", { class: "dg-top__hello" }, [hello, today]),
+    el("nav", { class: "dg-top__actions", "aria-label": "Dashboard" }, [
+      colorButton,
+      button(
+        { class: "dg-pill dg-only-editing", "data-action": "tidy", onClick: () => onTidy(), title: "Close the gaps" },
+        "Tidy up"
+      ),
+      button({ class: "dg-pill dg-pill--accent", "data-action": "add", onClick: () => onAdd() }, "+ Add widget"),
+      editButton,
+      button(
+        {
+          class: "dg-pill dg-pill--round",
+          "data-action": "settings",
+          "aria-label": "Settings",
+          title: "Settings",
+          onClick: () => onSettings(),
+        },
+        "⚙︎"
+      ),
+    ]),
+  ]).render();
+
+  return {
+    element,
+    update({ now, name, locale, color }) {
+      hello.textContent = greeting(now, name);
+      const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(now);
+      today.textContent = `${date} · week ${isoWeek(now)}`;
+      swatch.style.background = color;
+      hex.textContent = color;
+    },
+    setEditing(editing) {
+      editButton.textContent = editing ? "Done" : "Edit";
+      editButton.classList.toggle("dg-pill--accent", editing);
+    },
+  };
+}

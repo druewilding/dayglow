@@ -1,0 +1,85 @@
+.count-up {
+  --rows: 4;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: min(3cqh, 0.6rem);
+  height: 100%;
+  perspective: 400px;
+}
+
+.count-up--1 {
+  --rows: 1.6;
+}
+
+.count-up--2 {
+  --rows: 2.4;
+}
+
+.count-up--3 {
+  --rows: 3.2;
+}
+
+.count-up__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.count-up__value {
+  display: flex;
+  font-family: var(--dg-font-display);
+  font-size: min(calc(60cqh / var(--rows)), 6.5cqw);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.count-up__char {
+  display: inline-flex;
+  justify-content: center;
+  width: 0.4em;
+}
+
+.count-up__digit {
+  width: 0.74em;
+  margin: 0 0.035em;
+  border-radius: 0.18em;
+  background: linear-gradient(to bottom, var(--dg-faint) 49%, transparent 49% 52%, var(--dg-faint) 52%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transform-style: preserve-3d;
+}
+
+.count-up__row:first-child .count-up__digit {
+  background: color-mix(in oklch, var(--card-accent) 22%, transparent);
+  color: var(--card-accent);
+}
+
+.count-up__flip {
+  animation-name: count-up-flip;
+  animation-timing-function: linear;
+}
+
+@keyframes count-up-flip {
+  from {
+    transform: translateY(-20%) rotateX(90deg);
+  }
+
+  to {
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+.count-up__unit {
+  color: var(--dg-muted);
+  font-size: clamp(0.7rem, calc(28cqh / var(--rows)), 1rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-up__flip {
+    animation: none;
+  }
+}

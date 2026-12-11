@@ -1,0 +1,251 @@
+.weather {
+  display: grid;
+  grid-template:
+    "now" auto
+    "hours" auto
+    "days" 1fr / 1fr;
+  gap: 0.7rem;
+  height: 100%;
+}
+
+.weather__now {
+  grid-area: now;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.weather__icon .wx-icon {
+  width: clamp(3.5rem, 28cqmin, 7.5rem);
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.25));
+}
+
+.weather__temp {
+  font-family: var(--dg-font-display);
+  font-size: clamp(2.6rem, 22cqmin, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.weather__summary {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.weather__detail {
+  color: var(--dg-muted);
+  font-size: 0.85rem;
+}
+
+.weather__hours,
+.weather__days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weather__hours {
+  grid-area: hours;
+  display: flex;
+  align-self: start;
+  gap: 0.25rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+.weather__hour {
+  display: flex;
+  flex: 0 0 3.1rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0.3rem 0.15rem;
+  border-radius: 0.8rem;
+  font-size: 0.8rem;
+}
+
+.weather__hour:first-child {
+  background: var(--dg-faint);
+}
+
+.weather__when {
+  color: var(--dg-muted);
+  font-size: 0.75rem;
+}
+
+.weather__mini .wx-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.weather__hour-temp {
+  font-weight: 600;
+}
+
+.weather__rain {
+  color: var(--card-accent);
+  font-size: 0.68rem;
+}
+
+.weather__days {
+  grid-area: days;
+  display: none;
+  gap: 0.25rem;
+  align-self: end;
+}
+
+/* Under the hours, the week is a strip of little columns too */
+.weather__day {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+}
+
+.weather__day .wx-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.weather__range {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.weather__min {
+  color: var(--dg-muted);
+}
+
+.weather__max {
+  font-weight: 600;
+}
+
+.weather__bar {
+  display: none;
+}
+
+@container (min-height: 17.5rem) {
+  .weather__days {
+    display: flex;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--dg-faint);
+  }
+}
+
+/* Beside the hours when wide: a list, with bars for each day's range */
+@container (min-width: 38rem) and (min-height: 15rem) {
+  .weather {
+    grid-template:
+      "now days" auto
+      "hours days" 1fr / 1fr minmax(15rem, 0.8fr);
+  }
+
+  .weather__days {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: stretch;
+    padding: 0 0 0 1rem;
+    border-top: 0;
+    border-left: 1px solid var(--dg-faint);
+  }
+
+  .weather__day {
+    display: grid;
+    grid-template-columns: 3rem 1.8rem 1fr;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  .weather__day .weather__when {
+    font-size: 0.88rem;
+  }
+
+  .weather__range {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr 2.2rem;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .weather__min {
+    text-align: right;
+  }
+
+  .weather__bar {
+    display: block;
+    position: relative;
+    height: 0.35rem;
+    border-radius: 1rem;
+    background: var(--dg-faint);
+  }
+
+  .weather__bar::after {
+    position: absolute;
+    inset: 0 calc(100% - var(--to)) 0 var(--from);
+    border-radius: inherit;
+    background: linear-gradient(to right, var(--dg-accent-3), var(--dg-warning));
+    content: "";
+  }
+}
+
+@container (max-height: 11rem) {
+  .weather__hours {
+    display: none;
+  }
+}
+
+/* The pictures */
+.wx-sun {
+  fill: var(--dg-warning);
+  stroke: var(--dg-warning);
+}
+
+.wx-rays {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.wx-moon {
+  fill: color-mix(in oklch, var(--dg-warning) 55%, var(--dg-text));
+}
+
+.wx-cloud {
+  fill: color-mix(in oklch, var(--dg-text) 88%, transparent);
+  stroke: var(--dg-glass-strong);
+  stroke-width: 2;
+}
+
+[data-mode="light"] .wx-cloud {
+  fill: #fff;
+  stroke: color-mix(in oklch, var(--dg-muted) 70%, transparent);
+  stroke-width: 1.5;
+}
+
+.wx-rain line,
+.wx-fog line {
+  stroke: var(--card-accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.wx-fog line {
+  stroke: var(--dg-muted);
+}
+
+.wx-rain--light line {
+  stroke-width: 2.6;
+}
+
+.wx-snow {
+  fill: var(--dg-text);
+}
+
+.wx-bolt {
+  fill: var(--dg-warning);
+}

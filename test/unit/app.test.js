@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createApp } from "../../src/app.js";
+import { normalizeConfig, saveConfig, STORAGE_KEY } from "../../src/core/store.js";
+import { buildTheme } from "../../src/core/theme.js";
+import { widgets } from "../../src/widgets/index.js";
+
+function start(config) {
+  localStorage.clear();
+  if (config) saveConfig(localStorage, normalizeConfig(config));
+  const root = document.createElement("div");
+  document.body.replaceChildren(root);
+  const google = { getToken: () => null, hasConnected: () => false, connect: vi.fn(), onChange: () => {} };
+  const fetchJson = vi.fn().mockRejectedValue(new Error("No network in tests"));
+  const app = createApp({
+    root,
+    storage: localStorage,
+    registry: widgets,
+    google,
+    fetchJson,
+    window,
+    themeDate: new Date(2026, 11, 11),
+  });
+  return { app, root };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 11, 14, 0));
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("the app", () => {
+  it("starts with the starter dashboard, in the day's colors", () => {
+    const { root } = start();
+    expect(root.querySelectorAll(".dg-card").length).toBeGreaterThan(3);
+    const theme = buildTheme(new Date(2026, 11, 11), document.documentElement.dataset.mode);
+    expect(document.documentElement.style.getPropertyValue("--dg-fill")).toBe(theme.fill);
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(theme.palette.color);
+  });
+
+  it("saves defaults for new cards, so 'now' stays the moment they were added", () => {
+    start({ widgets: [{ id: "a", type: "countdown", x: 0, y: 0, w: 4, h: 3 }] });
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    expect(saved.widgets[0].settings).toMatchObject({ title: "New Year", target: "2027-01-01T00:00" });
+  });
+
+  it("shows an empty dashboard as an invitation", () => {
+    const { root } = start({ widgets: [] });
+    expect(root.querySelector(".dg-board").classList.contains("is-empty")).toBe(true);
+    expect(root.querySelector(".dg-empty").textContent).toContain("Add a widget");
+  });
+
+  it("follows changes to the setup", () => {
+    const { app, root } = start({ widgets: [{ id: "a", type: "clock", x: 0, y: 0, w: 4, h: 3 }] });
+    app.store.update((config) => {
+      config.widgets.push({ id: "b", type: "palette", x: 4, y: 0, w: 3, h: 4, settings: {} });
+    });
+    expect([...root.querySelectorAll(".dg-card")].map((card) => card.dataset.type)).toEqual(["clock", "palette"]);
+    app.store.update((config) => {
+      config.appearance.mode = "light";
+    }, "appearance");
+    expect(document.documentElement.dataset.mode).toBe("light");
+  });
+
+  it("goes into edit mode and out again with Escape", () => {
+    const { app, root } = start();
+    root.querySelector('[data-action="edit"]').click();
+    expect(document.body.classList.contains("is-editing")).toBe(true);
+    expect(app.isBusy()).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.body.classList.contains("is-editing")).toBe(false);
+  });
+
+  it("moves cards with the arrow keys while editing", () => {
+    const { app, root } = start({ widgets: [{ id: "a", type: "clock", x: 0, y: 0, w: 4, h: 3 }] });
+    app.setEditing(true);
+    const card = root.querySelector(".dg-card");
+    card.focus();
+    card.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    card.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    card.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }));
+    expect(app.store.get().widgets[0]).toMatchObject({ x: 1, y: 1, w: 5, h: 3 });
+  });
+
+  it("doesn't move cards when not editing", () => {
+    const { app, root } = start({ widgets: [{ id: "a", type: "clock", x: 0, y: 0, w: 4, h: 3 }] });
+    root.querySelector(".dg-card").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(app.store.get().widgets[0].x).toBe(0);
+  });
+
+  it("tidies up", () => {
+    const { app, root } = start({ widgets: [{ id: "a", type: "clock", x: 0, y: 5, w: 4, h: 3 }] });
+    root.querySelector('[data-action="tidy"]').click();
+    expect(app.store.get().widgets[0].y).toBe(0);
+  });
+
+  it("removes a card, with a way to undo it", () => {
+    const { app, root } = start({ widgets: [{ id: "a", type: "clock", x: 0, y: 0, w: 4, h: 3 }] });
+    root.querySelector('[data-action="remove"]').click();
+    expect(app.store.get().widgets).toHaveLength(0);
+    document.querySelector(".dg-undo").click();
+    expect(app.store.get().widgets.map((w) => w.id)).toEqual(["a"]);
+  });
+
+  it("stacks the cards on small screens", () => {
+    const { root } = start();
+    expect(root.querySelector(".dg-board").classList.contains("is-stacked")).toBe(
+      window.matchMedia("(max-width: 760px)").matches
+    );
+  });
+});

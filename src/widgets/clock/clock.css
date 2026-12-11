@@ -1,0 +1,89 @@
+.clock {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  height: 100%;
+  text-align: center;
+}
+
+.clock__time {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--dg-font-display);
+  font-size: min(34cqh, 23cqw);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.clock__sec,
+.clock__period {
+  color: var(--dg-muted);
+  font-size: 0.38em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.clock__period {
+  margin-left: 0.3em;
+}
+
+.clock__date {
+  color: var(--dg-muted);
+  font-size: clamp(0.8rem, 6cqmin, 1.15rem);
+}
+
+.clock__face {
+  width: min(70cqh, 80cqw);
+  height: auto;
+  overflow: visible;
+}
+
+.clock__rim {
+  fill: var(--dg-faint);
+  stroke: var(--dg-faint);
+  stroke-width: 1;
+}
+
+.clock__tick {
+  stroke: var(--dg-muted);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.clock__tick--major {
+  stroke: var(--dg-text);
+  stroke-width: 1.6;
+  opacity: 1;
+}
+
+.clock__hand {
+  stroke: var(--dg-text);
+  stroke-linecap: round;
+}
+
+.clock__hand--hour {
+  stroke-width: 3.6;
+}
+
+.clock__hand--minute {
+  stroke-width: 2.4;
+}
+
+.clock__hand--second {
+  fill: var(--card-accent);
+  stroke: var(--card-accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.clock__pin {
+  fill: var(--card-accent);
+}
+
+.clock--analog .clock__date {
+  font-size: clamp(0.7rem, 5cqmin, 1rem);
+}

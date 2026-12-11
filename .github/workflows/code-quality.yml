@@ -1,0 +1,66 @@
+name: Code quality
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # to post the test report
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check package linting
+        run: npm run package:lint
+
+      - name: Check code linting
+        run: npm run lint:check
+
+      - name: Check formatting
+        run: npm run format:check
+
+      # Vitest writes a test report into the step's summary on GitHub. Keep a
+      # copy (even if tests fail) so it can be posted on the pull request.
+      - name: Run unit tests
+        run: |
+          npm test || status=$?
+          cp "$GITHUB_STEP_SUMMARY" test-report.md
+          exit ${status:-0}
+
+      # One comment per pull request, updated on every push.
+      - name: Post the test report
+        if: always() && hashFiles('test-report.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: test-report
+          path: test-report.md
+
+      - name: Build
+        run: npm run build
+
+      - name: Install a browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+
+      - name: Keep the end-to-end report
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

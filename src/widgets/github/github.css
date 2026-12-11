@@ -1,0 +1,152 @@
+.gh {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.gh__pulls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gh__pull {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.5rem;
+  border-radius: 0.8rem;
+  transition: background 150ms ease;
+}
+
+.gh__pull:hover {
+  background: var(--dg-faint);
+}
+
+.gh__avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--dg-faint);
+  box-shadow: 0 0 0 2px var(--dg-glass-strong);
+}
+
+.gh__body {
+  min-width: 0;
+}
+
+.gh__title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: inherit;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gh__title:hover {
+  text-decoration: underline;
+}
+
+.gh__meta {
+  overflow: hidden;
+  margin-top: 0.1rem;
+  color: var(--dg-muted);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gh__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.gh__pills:empty {
+  display: none;
+}
+
+.gh__pill {
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.gh__pill--success {
+  background: color-mix(in oklch, var(--dg-success) 18%, transparent);
+  color: var(--dg-success);
+}
+
+.gh__pill--danger {
+  background: color-mix(in oklch, var(--dg-danger) 18%, transparent);
+  color: var(--dg-danger);
+}
+
+.gh__pill--muted {
+  background: var(--dg-faint);
+  color: var(--dg-muted);
+}
+
+.gh__checks {
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+}
+
+.gh__checks--success {
+  background: var(--dg-success);
+  box-shadow: 0 0 10px var(--dg-success);
+}
+
+.gh__checks--danger {
+  background: var(--dg-danger);
+  box-shadow: 0 0 10px var(--dg-danger);
+}
+
+.gh__checks--warning {
+  background: var(--dg-warning);
+  animation: gh-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes gh-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.gh__more {
+  margin: 0.5rem;
+  color: var(--dg-muted);
+  font-size: 0.8rem;
+}
+
+.gh--empty {
+  display: grid;
+  place-content: center;
+  color: var(--dg-muted);
+  text-align: center;
+}
+
+.gh--empty p {
+  margin: 0;
+}
+
+.gh__party {
+  font-size: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh__checks--warning {
+    animation: none;
+  }
+}

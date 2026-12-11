@@ -1,0 +1,50 @@
+{
+  "name": "dayglow",
+  "version": "0.0.0",
+  "description": "A gorgeous, customisable dashboard in the colours of the day",
+  "keywords": [
+    "dashboard",
+    "daily-color",
+    "widgets"
+  ],
+  "homepage": "https://www.druewilding.com/dayglow/",
+  "bugs": {
+    "url": "https://github.com/druewilding/dayglow/issues"
+  },
+  "license": "ISC",
+  "author": "Drue Wilding",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/druewilding/dayglow.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --fix",
+    "lint:check": "eslint",
+    "package:lint": "npx npm-package-json-lint .",
+    "preview": "vite preview",
+    "test": "TZ=Europe/Copenhagen vitest run",
+    "test:e2e": "TZ=Europe/Copenhagen playwright test",
+    "test:watch": "TZ=Europe/Copenhagen vitest"
+  },
+  "prettier": "eslint-config-plus-prettier/prettier",
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "daily-color": "^4.3.0",
+    "klods-css": "^2.2.1",
+    "klods-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "eslint-config-plus-prettier": "6.0.1",
+    "happy-dom": "21.0.4",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "private": true
+}

@@ -1,0 +1,93 @@
+{
+  "items": [
+    {
+      "id": "a",
+      "summary": "Stand-up",
+      "start": {
+        "dateTime": "2026-12-11T09:30:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-11T09:45:00+01:00"
+      },
+      "htmlLink": "https://calendar.google.com/a"
+    },
+    {
+      "id": "b",
+      "summary": "Design review",
+      "start": {
+        "dateTime": "2026-12-11T14:00:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-11T15:00:00+01:00"
+      },
+      "hangoutLink": "https://meet.google.com/abc-defg-hij",
+      "location": "Room 3"
+    },
+    {
+      "id": "c",
+      "summary": "Pairing on dayglow",
+      "start": {
+        "dateTime": "2026-12-11T15:30:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-11T16:30:00+01:00"
+      },
+      "conferenceData": {
+        "entryPoints": [
+          {
+            "entryPointType": "video",
+            "uri": "https://zoom.us/j/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d",
+      "summary": "Declined thing",
+      "start": {
+        "dateTime": "2026-12-11T17:00:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-11T18:00:00+01:00"
+      },
+      "attendees": [
+        {
+          "email": "me@example.com",
+          "self": true,
+          "responseStatus": "declined"
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "summary": "Julefrokost 🎄",
+      "start": {
+        "date": "2026-12-12"
+      },
+      "end": {
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "f",
+      "summary": "Cancelled",
+      "status": "cancelled",
+      "start": {
+        "dateTime": "2026-12-12T10:00:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T11:00:00+01:00"
+      }
+    },
+    {
+      "id": "g",
+      "summary": "Coffee with Aimee",
+      "start": {
+        "dateTime": "2026-12-12T10:00:00+01:00"
+      },
+      "end": {
+        "dateTime": "2026-12-12T11:00:00+01:00"
+      }
+    }
+  ]
+}
