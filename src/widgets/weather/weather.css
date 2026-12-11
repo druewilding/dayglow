@@ -4,15 +4,16 @@
     "now" auto
     "hours" auto
     "days" 1fr / 1fr;
-  gap: 0.7rem;
+  gap: 0.5rem;
   height: 100%;
 }
 
 .weather__now {
   grid-area: now;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.4rem 0.75rem;
 }
 
 .weather__icon .wx-icon {
@@ -37,6 +38,50 @@
 .weather__detail {
   color: var(--dg-muted);
   font-size: 0.85rem;
+}
+
+/* Beside the temperature, out at the right, where there's usually room */
+.weather__sun {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* Its last line level with the "Feels" line */
+  align-self: flex-end;
+  gap: 0.15rem;
+  margin-left: auto;
+  color: var(--dg-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weather__sun-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--dg-text);
+}
+
+.weather__sun .wx-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Too narrow to sit beside it: a line underneath instead */
+@container (max-width: 25rem) {
+  .weather__sun {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.6rem;
+    margin-left: 0;
+  }
+}
+
+/* Too little room for that: the hours show the sunrise and sunset anyway */
+@container (max-width: 25rem) and (max-height: 19rem) {
+  .weather__sun {
+    display: none;
+  }
 }
 
 .weather__hours,
@@ -68,6 +113,12 @@
 
 .weather__hour:first-child {
   background: var(--dg-faint);
+}
+
+.weather__hour--sun .weather__hour-temp {
+  color: var(--dg-muted);
+  font-size: 0.66rem;
+  font-weight: 500;
 }
 
 .weather__when {
@@ -132,7 +183,7 @@
 @container (min-height: 17.5rem) {
   .weather__days {
     display: flex;
-    padding-top: 0.5rem;
+    padding-top: 0.4rem;
     border-top: 1px solid var(--dg-faint);
   }
 }
@@ -143,6 +194,11 @@
     grid-template:
       "now days" auto
       "hours days" 1fr / 1fr minmax(15rem, 0.8fr);
+  }
+
+  /* A little room between now and the hours, which have plenty below them */
+  .weather__hours {
+    margin-top: 0.75rem;
   }
 
   .weather__days {
@@ -209,6 +265,15 @@
 .wx-rays {
   stroke-width: 3;
   stroke-linecap: round;
+}
+
+.wx-horizon,
+.wx-arrow {
+  fill: none;
+  stroke: var(--dg-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .wx-moon {

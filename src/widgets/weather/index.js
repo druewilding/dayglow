@@ -3,8 +3,8 @@ import "./weather.css";
 import { el, raw } from "klods-js";
 
 import { defineWidget, NeedsSetup } from "../../core/widget.js";
-import { currentPosition, forecastUrl, parseForecast, weatherFor } from "./forecast.js";
-import { weatherIcon } from "./icons.js";
+import { currentPosition, daylight, forecastUrl, parseForecast, sunEvents, weatherFor } from "./forecast.js";
+import { sunIcon, weatherIcon } from "./icons.js";
 
 const degrees = (value) => `${Math.round(value)}°`;
 
@@ -12,6 +12,48 @@ const degrees = (value) => `${Math.round(value)}°`;
 function hourLabel(time, locale) {
   const [hours] = time.slice(11, 16).split(":").map(Number);
   return new Intl.DateTimeFormat(locale, { hour: "numeric" }).format(new Date(2000, 0, 1, hours));
+}
+
+/** "08:31" from "2026-12-11T08:31", in the place's own time. */
+export function clockTime(time, locale) {
+  const [hours, minutes] = time.slice(11, 16).split(":").map(Number);
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(2000, 0, 1, hours, minutes)
+  );
+}
+
+/** "7 h 6 min" */
+export function duration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ") || "0 min";
+}
+
+const SUN_WORDS = { sunrise: "Sunrise", sunset: "Sunset" };
+
+/** Today's sunrise and sunset, and how long the day is. */
+function sunLine(today, locale) {
+  const length = daylight(today);
+  if (!length) return null;
+  const part = (kind) =>
+    el("span", { class: "weather__sun-time", title: SUN_WORDS[kind] }, [
+      raw(sunIcon(kind, SUN_WORDS[kind])),
+      clockTime(today[kind], locale),
+    ]);
+  return el("div", { class: "weather__sun" }, [
+    part("sunrise"),
+    part("sunset"),
+    el("span", { class: "weather__daylight" }, `${duration(length)} of daylight`),
+  ]);
+}
+
+/** A sunrise or sunset, slotted in among the hours. */
+function sunHour({ kind, time }, locale) {
+  return el("li", { class: ["weather__hour", "weather__hour--sun"] }, [
+    el("span", { class: "weather__when" }, clockTime(time, locale)),
+    el("span", { class: "weather__mini" }, raw(sunIcon(kind, SUN_WORDS[kind]))),
+    el("span", { class: "weather__hour-temp" }, SUN_WORDS[kind]),
+  ]);
 }
 
 function weekdayLabel(date, index, locale) {
@@ -23,7 +65,8 @@ function weekdayLabel(date, index, locale) {
 export default defineWidget({
   type: "weather",
   name: "Weather",
-  description: "Now, the next hours and the week ahead, from Open-Meteo. Make it bigger to see more.",
+  description:
+    "Now, the next hours, sunrise and sunset, and the week ahead, from Open-Meteo. Make it bigger to see more.",
   icon: "⛅",
   size: { w: 5, h: 4, minW: 3, minH: 2 },
   refreshEvery: 15 * 60 * 1000,
@@ -54,6 +97,7 @@ export default defineWidget({
     const today = days[0];
     const coldest = Math.min(...days.map((day) => day.min));
     const warmest = Math.max(...days.map((day) => day.max));
+    const suns = sunEvents(hours, days, current.time);
     const along = (value) => `${(((value - coldest) / (warmest - coldest || 1)) * 100).toFixed(1)}%`;
 
     root.replaceChildren(
@@ -69,18 +113,22 @@ export default defineWidget({
               ` · ${Math.round(current.wind)} ${units.wind}`,
             ]),
           ]),
+          sunLine(today, locale),
         ]),
         el(
           "ol",
           { class: "weather__hours", "aria-label": "Next hours" },
-          hours.map((hour, index) => {
+          hours.flatMap((hour, index) => {
             const kind = weatherFor(hour.code);
-            return el("li", { class: "weather__hour" }, [
-              el("span", { class: "weather__when" }, index === 0 ? "Now" : hourLabel(hour.time, locale)),
-              el("span", { class: "weather__mini" }, raw(weatherIcon(kind.kind, hour.day, kind.label))),
-              el("span", { class: "weather__hour-temp" }, degrees(hour.temperature)),
-              hour.rain ? el("span", { class: "weather__rain" }, `${hour.rain}%`) : null,
-            ]);
+            return [
+              el("li", { class: "weather__hour" }, [
+                el("span", { class: "weather__when" }, index === 0 ? "Now" : hourLabel(hour.time, locale)),
+                el("span", { class: "weather__mini" }, raw(weatherIcon(kind.kind, hour.day, kind.label))),
+                el("span", { class: "weather__hour-temp" }, degrees(hour.temperature)),
+                hour.rain ? el("span", { class: "weather__rain" }, `${hour.rain}%`) : null,
+              ]),
+              ...suns.filter((sun) => sun.after === index).map((sun) => sunHour(sun, locale)),
+            ];
           })
         ),
         el(

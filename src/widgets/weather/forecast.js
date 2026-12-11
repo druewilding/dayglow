@@ -84,6 +84,7 @@ export function parseForecast(response, hours = 12) {
       wind: response.current_units?.wind_speed_10m ?? "km/h",
     },
     current: {
+      time: current.time,
       temperature: current.temperature_2m,
       feelsLike: current.apparent_temperature,
       code: current.weather_code,
@@ -106,6 +107,32 @@ export function parseForecast(response, hours = 12) {
       sunset: daily.sunset[index],
     })),
   };
+}
+
+/** How long a day is from sunrise to sunset, in minutes, or null if the sun doesn't rise or set that day. */
+export function daylight(day) {
+  if (!day?.sunrise || !day?.sunset) return null;
+  // Both are the place's local time: read them alike, as if UTC, to subtract them
+  const minutes = Math.round((Date.parse(`${day.sunset}Z`) - Date.parse(`${day.sunrise}Z`)) / 60000);
+  return minutes > 0 ? minutes : null;
+}
+
+/**
+ * The sunrises and sunsets in the hours shown, each with the hour it comes
+ * just after: { kind: "sunrise" | "sunset", time, after }. One that's
+ * already happened this hour is left out.
+ */
+export function sunEvents(hours, days, now) {
+  const events = [];
+  for (const day of days) {
+    for (const kind of ["sunrise", "sunset"]) {
+      const time = day[kind];
+      if (!time || (now && time < now)) continue;
+      const after = hours.findIndex((hour) => hourOf(hour.time) === hourOf(time));
+      if (after !== -1) events.push({ kind, time, after });
+    }
+  }
+  return events.sort((a, b) => a.time.localeCompare(b.time));
 }
 
 /** Where this computer is, asked of the browser (which asks you, the first time). */

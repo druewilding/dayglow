@@ -3,13 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { NeedsSetup } from "../../../../src/core/widget.js";
 import {
   currentPosition,
+  daylight,
   forecastUrl,
   parseForecast,
   parsePlaces,
+  sunEvents,
   weatherFor,
 } from "../../../../src/widgets/weather/forecast.js";
-import { weatherIcon } from "../../../../src/widgets/weather/icons.js";
-import weather from "../../../../src/widgets/weather/index.js";
+import { sunIcon, weatherIcon } from "../../../../src/widgets/weather/icons.js";
+import weather, { clockTime, duration } from "../../../../src/widgets/weather/index.js";
 import forecastFixture from "../../../fixtures/open-meteo-forecast.json";
 import geocodingFixture from "../../../fixtures/open-meteo-geocoding.json";
 
@@ -48,7 +50,14 @@ describe("Open-Meteo", () => {
 
   it("reads the forecast, starting the hours from now", () => {
     const forecast = parseForecast(forecastFixture);
-    expect(forecast.current).toEqual({ temperature: 6.4, feelsLike: 3.1, code: 2, day: true, wind: 18.2 });
+    expect(forecast.current).toEqual({
+      time: "2026-12-11T14:15",
+      temperature: 6.4,
+      feelsLike: 3.1,
+      code: 2,
+      day: true,
+      wind: 18.2,
+    });
     expect(forecast.hours[0]).toEqual({ time: "2026-12-11T14:00", temperature: 6.4, code: 2, day: true, rain: 10 });
     expect(forecast.hours).toHaveLength(12);
     expect(forecast.days).toHaveLength(7);
@@ -64,6 +73,43 @@ describe("Open-Meteo", () => {
       longitude: 12.56553,
     });
     expect(parsePlaces({})).toEqual([]);
+  });
+});
+
+describe("sunrise and sunset", () => {
+  const hours = ["13", "14", "15", "16"].map((hour) => ({ time: `2026-12-11T${hour}:00` }));
+
+  it("knows how long the day is", () => {
+    expect(daylight({ sunrise: "2026-12-11T08:30", sunset: "2026-12-11T15:36" })).toBe(426);
+  });
+
+  it("has no daylight when the sun doesn't rise or set", () => {
+    expect(daylight({ sunrise: null, sunset: null })).toBeNull();
+    expect(daylight({ sunrise: "2026-12-11T12:00", sunset: "2026-12-11T12:00" })).toBeNull();
+    expect(daylight(undefined)).toBeNull();
+  });
+
+  it("finds the hour each sunrise and sunset comes after", () => {
+    const days = [{ sunrise: "2026-12-11T08:30", sunset: "2026-12-11T15:30" }];
+    expect(sunEvents(hours, days)).toEqual([{ kind: "sunset", time: "2026-12-11T15:30", after: 2 }]);
+  });
+
+  it("leaves out one that's already happened this hour", () => {
+    const days = [{ sunrise: "2026-12-11T08:30", sunset: "2026-12-11T13:10" }];
+    expect(sunEvents(hours, days, "2026-12-11T13:20")).toEqual([]);
+    expect(sunEvents(hours, days, "2026-12-11T13:05")).toHaveLength(1);
+  });
+
+  it("writes times and lengths of time", () => {
+    expect(clockTime("2026-12-11T08:05", "en-GB")).toBe("08:05");
+    expect(duration(426)).toBe("7 h 6 min");
+    expect(duration(420)).toBe("7 h");
+    expect(duration(45)).toBe("45 min");
+  });
+
+  it("draws the sun going up, or down", () => {
+    expect(sunIcon("sunrise", "Sunrise")).toContain('aria-label="Sunrise"');
+    expect(sunIcon("sunrise")).not.toBe(sunIcon("sunset"));
   });
 });
 
@@ -99,9 +145,24 @@ describe("the weather card", () => {
     weather.render(root, { settings: {}, data: parseForecast(forecastFixture), locale: "en-GB" });
     expect(root.querySelector(".weather__temp").textContent).toBe("6°");
     expect(root.querySelector(".weather__summary").textContent).toBe("Partly cloudy");
-    expect(root.querySelectorAll(".weather__hour")).toHaveLength(12);
+    expect(root.querySelectorAll(".weather__hour:not(.weather__hour--sun)")).toHaveLength(12);
     expect(root.querySelector(".weather__hour .weather__when").textContent).toBe("Now");
     expect(root.querySelectorAll(".weather__day")).toHaveLength(7);
+  });
+
+  it("shows today's sunrise, sunset and daylight", () => {
+    const root = document.createElement("div");
+    weather.render(root, { settings: {}, data: parseForecast(forecastFixture), locale: "en-GB" });
+    expect(root.querySelector(".weather__sun").textContent).toBe("08:3015:307 h of daylight");
+    expect(root.querySelector(".weather__sun [aria-label=Sunrise]")).not.toBeNull();
+  });
+
+  it("slots the sunset in among the hours, just after the hour it's in", () => {
+    const root = document.createElement("div");
+    weather.render(root, { settings: {}, data: parseForecast(forecastFixture), locale: "en-GB" });
+    const when = [...root.querySelectorAll(".weather__hour .weather__when")].map((item) => item.textContent);
+    expect(when.slice(0, 4)).toEqual(["Now", "15", "15:30", "16"]);
+    expect(root.querySelector(".weather__hour--sun").textContent).toContain("Sunset");
   });
 
   it("is named after its place", () => {

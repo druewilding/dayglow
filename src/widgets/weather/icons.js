@@ -45,3 +45,26 @@ export function weatherIcon(kind, day = true, label = "") {
   const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
   return `<svg class="wx-icon wx-icon--${kind}" viewBox="0 0 64 64" ${a11y}>${draw(day)}</svg>`;
 }
+
+// The sun half over the horizon, with an arrow saying which way it's going
+const HALF_RAYS = [-150, -120, -90, -60, -30]
+  .map((degrees) => {
+    const angle = (degrees * Math.PI) / 180;
+    const [x1, y1, x2, y2] = [17, 17, 22, 22].map((r, i) =>
+      ((i % 2 ? 44 : 32) + r * (i % 2 ? Math.sin(angle) : Math.cos(angle))).toFixed(1)
+    );
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  })
+  .join("");
+
+/** An SVG of the sun rising or setting. */
+export function sunIcon(kind, label = "") {
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  const arrow = kind === "sunrise" ? "M32 17V5M26 11l6-6 6 6" : "M32 5v12M26 11l6 6 6-6";
+  return (
+    `<svg class="wx-icon wx-icon--${kind}" viewBox="0 0 64 64" ${a11y}>` +
+    `<g class="wx-sun"><path d="M19 44a13 13 0 0 1 26 0z"/><g class="wx-rays">${HALF_RAYS}</g></g>` +
+    '<line class="wx-horizon" x1="8" y1="46" x2="56" y2="46"/>' +
+    `<path class="wx-arrow" d="${arrow}"/></svg>`
+  );
+}

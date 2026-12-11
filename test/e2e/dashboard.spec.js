@@ -201,6 +201,8 @@ test.describe("widgets", () => {
     await expect(weather.locator(".dg-card__title")).toHaveText("Copenhagen");
     await expect(weather.locator(".weather__temp")).toHaveText("6°");
     await expect(weather.locator(".weather__summary")).toHaveText("Partly cloudy");
+    await expect(weather.locator(".weather__sun")).toHaveText("08:3015:307 h of daylight");
+    await expect(weather.locator(".weather__hour--sun")).toContainText("15:30Sunset");
   });
 
   test("show GitHub pull requests once there's a token", async ({ page }) => {
