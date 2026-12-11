@@ -4,6 +4,7 @@
 
 import { button, el, showToast } from "klods-js";
 
+import { sameDay } from "./core/days.js";
 import { parseDate } from "./core/format.js";
 import { tidy } from "./core/grid.js";
 import { fetchJson as defaultFetchJson } from "./core/http.js";
@@ -132,7 +133,13 @@ export function createApp({
       }, "layout"),
     onSettings: () => openAppSettings(app),
     onPickDay: (date) => {
-      addressDay = undefined;
+      if (addressDay) {
+        // A picked day takes over from ?date=, so take it out of the address, or a reload would bring it back
+        addressDay = undefined;
+        const url = new URL(win.location.href);
+        url.searchParams.delete("date");
+        win.history.replaceState(win.history.state, "", url);
+      }
       store.update((config) => {
         config.appearance.colorDay = date ? dayKey(date) : "";
         config.appearance.colorDayPickedOn = date ? dayKey(new Date()) : "";
@@ -155,13 +162,14 @@ export function createApp({
 
   root.replaceChildren(aurora, header.element, board.element, empty);
 
-  const drawHeader = () =>
+  // The day comes from the theme, so the header always names the day whose colors are showing
+  const drawHeader = (now = new Date()) =>
     header.update({
-      now: new Date(),
+      now,
       name: store.get().appearance.name,
       locale: undefined,
       color: theme.palette.color,
-      colorDay: colorDay(),
+      colorDay: sameDay(theme.date, now) ? null : theme.date,
     });
 
   board.sync(store.get());
@@ -179,12 +187,13 @@ export function createApp({
   // A new day: new colors, everywhere
   watchDay(
     () => {
-      // A picked day lasts until midnight
+      // A picked day lasts until midnight. Forgetting it redraws everything, through the store.
       if (store.get().appearance.colorDayPickedOn) {
         store.update((config) => {
           config.appearance.colorDay = "";
           config.appearance.colorDayPickedOn = "";
         }, "appearance");
+        return;
       }
       applyTheme();
       board.redrawAll();
@@ -192,7 +201,7 @@ export function createApp({
     },
     { document: doc }
   );
-  repeat(drawHeader, 30 * 1000, { immediate: false, document: doc });
+  repeat(() => drawHeader(), 30 * 1000, { immediate: false, document: doc });
   prefersDark.addEventListener("change", () => {
     applyTheme();
     board.redrawAll();
@@ -207,7 +216,9 @@ export function createApp({
   google.onChange(() => board.refreshUsing("google"));
 
   doc.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && editing && !doc.querySelector("dialog[open]")) setEditing(false);
+    // Escape closes a dialog or the color calendar first; only then does it stop editing
+    if (event.key === "Escape" && editing && !doc.querySelector("dialog[open]") && !header.isPickerOpen())
+      setEditing(false);
   });
 
   // Out of the way when nobody's using it: the buttons fade until the mouse moves
@@ -225,7 +236,7 @@ export function createApp({
   return {
     ...app,
     board,
-    isBusy: () => editing || !!doc.querySelector("dialog[open]"),
+    isBusy: () => editing || !!doc.querySelector("dialog[open]") || header.isPickerOpen(),
     setEditing,
   };
 }

@@ -186,11 +186,23 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * A box for a token or a client ID: shown as dots, but not a password box, so
+ * password managers don't offer to save it or fill a site password into it.
+ */
+const SECRET_INPUT = {
+  class: ["klods-input", "dg-secret"],
+  type: "text",
+  "data-1p-ignore": true,
+  "data-lpignore": "true",
+  "data-bwignore": true,
+  "data-form-type": "other",
+};
+
 function connectionsPanel({ store, google, refreshUsing }, close) {
   const { connections } = store.get();
   const githubToken = el("input", {
-    class: "klods-input",
-    type: "password",
+    ...SECRET_INPUT,
     id: "dg-github-token",
     value: connections.github.token,
     autocomplete: "off",
@@ -198,8 +210,7 @@ function connectionsPanel({ store, google, refreshUsing }, close) {
     placeholder: "github_pat_…",
   }).render();
   const clientId = el("input", {
-    class: "klods-input",
-    type: "password",
+    ...SECRET_INPUT,
     id: "dg-google-client",
     value: connections.google.clientId,
     autocomplete: "off",

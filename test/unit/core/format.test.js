@@ -53,6 +53,16 @@ describe("dates", () => {
     expect(parseDateTime(undefined)).toBeNull();
   });
 
+  it("turns away days that don't exist, instead of rolling over", () => {
+    expect(parseDate("2026-02-31")).toBeNull();
+    expect(parseDate("2026-13-01")).toBeNull();
+    expect(parseDate("2026-00-10")).toBeNull();
+    expect(parseDate("2028-02-29")).toEqual(new Date(2028, 1, 29));
+    expect(parseDateTime("2026-02-31T10:00")).toBeNull();
+    expect(parseDateTime("2026-12-11T24:00")).toBeNull();
+    expect(parseDateTime("2026-12-11T10:60")).toBeNull();
+  });
+
   it("writes datetime inputs' values", () => {
     expect(toDateTimeValue(new Date(2027, 0, 1, 9, 5))).toBe("2027-01-01T09:05");
   });

@@ -72,6 +72,8 @@ describe("dayFromAddress", () => {
   });
 
   it("ignores anything else", () => {
-    for (const value of [null, "", "someday", "constructor", "2026-13"]) expect(dayFromAddress(value)).toBeNull();
+    for (const value of [null, "", "someday", "constructor", "2026-13", "2026-02-31"]) {
+      expect(dayFromAddress(value)).toBeNull();
+    }
   });
 });

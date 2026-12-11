@@ -89,6 +89,8 @@ describe("normalizeConfig", () => {
   it("keeps another day's colors only as a proper date", () => {
     expect(normalizeConfig({ appearance: { colorDay: "2041-06-03" } }).appearance.colorDay).toBe("2041-06-03");
     expect(normalizeConfig({ appearance: { colorDay: "next Tuesday" } }).appearance.colorDay).toBe("");
+    expect(normalizeConfig({ appearance: { colorDay: "2026-99-99" } }).appearance.colorDay).toBe("");
+    expect(normalizeConfig({ appearance: { colorDayPickedOn: "2026-02-31" } }).appearance.colorDayPickedOn).toBe("");
   });
 
   it("refuses things that aren't configs", () => {
@@ -147,7 +149,31 @@ describe("export and import", () => {
 
   it("includes secrets when asked", () => {
     const exported = exportConfig(config(), registry, { includeSecrets: true });
-    expect(exported.config).toEqual(config());
+    expect(exported.config).toEqual({ ...config(), appearance: { mode: "dark", motion: false, name: "Drue" } });
+  });
+
+  it("leaves out the day picked in the color calendar, which is this computer's", () => {
+    const picked = {
+      ...config(),
+      appearance: { ...config().appearance, colorDay: "2026-12-03", colorDayPickedOn: "2026-12-11" },
+    };
+    for (const includeSecrets of [false, true]) {
+      expect(exportConfig(picked, registry, { includeSecrets }).config.appearance).not.toHaveProperty("colorDay");
+    }
+  });
+
+  it("keeps this computer's picked day when importing", () => {
+    const from = {
+      ...config(),
+      appearance: { ...config().appearance, colorDay: "2026-12-03", colorDayPickedOn: "2026-12-11" },
+    };
+    const file = { app: "dayglow", config: from };
+    const here = normalizeConfig({ appearance: { colorDay: "2041-06-03", colorDayPickedOn: "2026-12-11" } });
+    expect(importConfig(file, here).appearance).toMatchObject({
+      colorDay: "2041-06-03",
+      colorDayPickedOn: "2026-12-11",
+    });
+    expect(importConfig(file, normalizeConfig({})).appearance).toMatchObject({ colorDay: "", colorDayPickedOn: "" });
   });
 
   it("doesn't change the config it exports", () => {

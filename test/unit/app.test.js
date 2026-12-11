@@ -26,11 +26,14 @@ function start(config, { themeDay } = {}) {
 }
 
 beforeEach(() => {
+  // happy-dom has no popovers, which the color calendar needs: pretend it does
+  HTMLElement.prototype.togglePopover = () => {};
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 11, 11, 14, 0));
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => {
+  delete HTMLElement.prototype.togglePopover;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -85,6 +88,46 @@ describe("the app", () => {
     expect(hex()).toBe(buildTheme(new Date(2026, 11, 12), "dark").palette.color);
     await vi.advanceTimersByTimeAsync(60 * 1000);
     expect(hex()).toBe(buildTheme(new Date(2026, 11, 13), "dark").palette.color);
+  });
+
+  it("takes ?date= out of the address once a day is picked, so a reload keeps the pick", () => {
+    history.replaceState(null, "", "/?date=tomorrow&other=1");
+    const { root } = start(undefined, { themeDay: dayFromAddress("tomorrow") });
+    [...root.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
+    expect(location.search).toBe("?other=1");
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(
+      buildTheme(new Date(2026, 11, 3), "dark").palette.color
+    );
+    history.replaceState(null, "", "/");
+  });
+
+  it("closes the color calendar on Escape without leaving edit mode, and counts it as busy", () => {
+    const { app, root } = start();
+    app.setEditing(true);
+    const calendar = root.querySelector(".dg-days");
+    calendar.matches = (selector) => selector === ":popover-open";
+    expect(app.isBusy()).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.body.classList.contains("is-editing")).toBe(true);
+    calendar.matches = () => false;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.body.classList.contains("is-editing")).toBe(false);
+    expect(app.isBusy()).toBe(false);
+  });
+
+  it("names the day whose colors are showing, even if the header is drawn before the colors catch up with midnight", () => {
+    vi.setSystemTime(new Date(2026, 11, 11, 23, 59, 50));
+    const { app, root } = start();
+    [...root.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
+    // Just past midnight, before the day watcher notices, something else redraws the header
+    vi.setSystemTime(new Date(2026, 11, 12, 0, 0, 5));
+    app.store.update((config) => {
+      config.appearance.name = "Drue";
+    }, "change");
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(
+      buildTheme(new Date(2026, 11, 3), "dark").palette.color
+    );
+    expect(root.querySelector(".dg-swatch__day").hidden).toBe(false);
   });
 
   it("saves defaults for new cards, so 'now' stays the moment they were added", () => {

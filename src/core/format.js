@@ -55,7 +55,12 @@ export function parseDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
   if (!match) return null;
   const [, year, month, day] = match.map(Number);
-  return new Date(year, month - 1, day);
+  return realDate(new Date(year, month - 1, day), year, month, day);
+}
+
+/** The date, if it's the day asked for: 2026-02-31 would roll over into March, so it's null. */
+function realDate(date, year, month, day) {
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
 /** A datetime input's "2026-12-31T23:59", in local time. */
@@ -63,7 +68,8 @@ export function parseDateTime(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value ?? "");
   if (!match) return parseDate(value);
   const [, year, month, day, hour, minute] = match.map(Number);
-  return new Date(year, month - 1, day, hour, minute);
+  if (hour > 23 || minute > 59) return null;
+  return realDate(new Date(year, month - 1, day, hour, minute), year, month, day);
 }
 
 /** A local date as a datetime input's value. */

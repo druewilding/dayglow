@@ -20,7 +20,13 @@ export function createDayPicker({ onPick, onCopy, random = Math.random }) {
   const title = el("h2", { class: "dg-days__title", "aria-live": "polite" }).render();
   const grid = el("ol", { class: "dg-days__grid" }).render();
   const copyButton = button({ class: "dg-days__copy", onClick: () => onCopy(colorOf(state.selected)) }).render();
-  const todayButton = button({ onClick: () => pick(null) }, "Today").render();
+  const todayButton = button(
+    {
+      class: "dg-days__today",
+      onClick: () => todayButton.getAttribute("aria-disabled") !== "true" && pick(null),
+    },
+    "Today"
+  ).render();
 
   const element = el(
     "div",
@@ -40,10 +46,13 @@ export function createDayPicker({ onPick, onCopy, random = Math.random }) {
     ]
   ).render();
 
-  const state = { selected: new Date(), today: new Date(), shown: null };
+  const state = { selected: new Date(), today: new Date(), shown: null, drawn: null };
   const colorOf = (date) => getDailyColor(date);
+  const keyOf = (date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  const monthKey = ({ year, month }) => `${year}-${month}`;
 
-  function draw() {
+  /** Builds the month's days. Only when the month changes, so a focused day keeps its focus. */
+  function build() {
     const { year, month } = state.shown;
     title.textContent = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
     const { offset, days } = monthGrid(year, month);
@@ -52,16 +61,15 @@ export function createDayPicker({ onPick, onCopy, random = Math.random }) {
     );
     const cells = days.map((date, index) => {
       const hex = colorOf(date);
-      const selected = sameDay(date, state.selected);
       const day = el(
         "button",
         {
           type: "button",
-          class: ["dg-days__day", selected && "is-selected", sameDay(date, state.today) && "is-today"],
+          class: "dg-days__day",
+          "data-day": keyOf(date),
           style: { "--day": hex, "--day-ink": contrastColor(hex) },
           title: hex,
           "aria-label": `${date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, ${hex}`,
-          "aria-pressed": String(selected),
         },
         String(date.getDate())
       ).render();
@@ -71,11 +79,24 @@ export function createDayPicker({ onPick, onCopy, random = Math.random }) {
       return cell;
     });
     grid.replaceChildren(...weekdays, ...cells);
+    state.drawn = monthKey(state.shown);
+  }
 
+  /** Marks today and the day showing on the buttons that are there, and updates the buttons below. */
+  function draw() {
+    if (state.drawn !== monthKey(state.shown)) build();
+    const selected = keyOf(state.selected);
+    const today = keyOf(state.today);
+    for (const day of grid.querySelectorAll(".dg-days__day")) {
+      day.classList.toggle("is-selected", day.dataset.day === selected);
+      day.classList.toggle("is-today", day.dataset.day === today);
+      day.setAttribute("aria-pressed", String(day.dataset.day === selected));
+    }
     const hex = colorOf(state.selected);
     copyButton.textContent = `Copy ${hex}`;
     copyButton.title = `Copy ${hex}`;
-    todayButton.disabled = sameDay(state.selected, state.today);
+    // aria-disabled rather than disabled, so a focused Today button keeps its focus
+    todayButton.setAttribute("aria-disabled", String(sameDay(state.selected, state.today)));
   }
 
   function show(date) {
@@ -94,14 +115,27 @@ export function createDayPicker({ onPick, onCopy, random = Math.random }) {
     onPick(date && !sameDay(date, state.today) ? date : null);
   }
 
+  /** Is it open? False where the browser doesn't know about popovers. */
+  function isOpen() {
+    try {
+      return element.matches(":popover-open");
+    } catch {
+      return false;
+    }
+  }
+
   return {
     element,
+    isOpen,
     /** Which day's colors are showing, and what today is. Opens on the selected day's month. */
     update({ selected, today }) {
+      const same = state.shown && sameDay(selected, state.selected) && sameDay(today, state.today);
       state.selected = selected;
       state.today = today;
-      if (!state.shown || !element.matches?.(":popover-open")) show(selected);
-      else draw();
+      if (same) return;
+      // While it's open, stay on the month being looked at
+      if (state.shown && isOpen()) draw();
+      else show(selected);
     },
     /** Puts it just under `anchor`, lined up with its right edge. */
     placeUnder(anchor) {

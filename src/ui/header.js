@@ -27,7 +27,18 @@ async function copy(hex) {
   }
 }
 
-export function createHeader({ onEdit, onAdd, onTidy, onSettings, onPickDay = () => {}, random }) {
+/** Can this browser show popovers? Safari before 17 and older Firefoxes can't. */
+const canPopover = () => typeof HTMLElement !== "undefined" && "togglePopover" in HTMLElement.prototype;
+
+export function createHeader({
+  onEdit,
+  onAdd,
+  onTidy,
+  onSettings,
+  onPickDay = () => {},
+  random,
+  popovers = canPopover(),
+}) {
   const hello = el("h1", { class: "dg-hello" }).render();
   const today = el("p", { class: "dg-today" }).render();
   const swatch = el("span", { class: "dg-swatch__dot", "aria-hidden": "true" }).render();
@@ -39,16 +50,22 @@ export function createHeader({ onEdit, onAdd, onTidy, onSettings, onPickDay = ()
     hex,
     day,
   ]).render();
-  // The browser opens and closes the calendar, and closes it on a click elsewhere or Escape
-  colorButton.popoverTargetElement = picker.element;
-  picker.element.addEventListener("beforetoggle", (event) => {
-    if (event.newState === "open") picker.placeUnder(colorButton);
-    colorButton.setAttribute("aria-expanded", String(event.newState === "open"));
-  });
+  if (popovers) {
+    // The browser opens and closes the calendar, and closes it on a click elsewhere or Escape
+    colorButton.popoverTargetElement = picker.element;
+    picker.element.addEventListener("beforetoggle", (event) => {
+      if (event.newState === "open") picker.placeUnder(colorButton);
+      colorButton.setAttribute("aria-expanded", String(event.newState === "open"));
+    });
+  } else {
+    // No calendar without popovers: the color copies itself, as it always did
+    colorButton.removeAttribute("aria-haspopup");
+    colorButton.addEventListener("click", () => copy(hex.textContent));
+  }
 
   const editButton = button({ class: "dg-pill", "data-action": "edit", onClick: () => onEdit() }, "Edit").render();
   const element = el("header", { class: "dg-top" }, [
-    picker.element,
+    popovers ? picker.element : null,
     el("div", { class: "dg-top__hello" }, [hello, today]),
     el("nav", { class: "dg-top__actions", "aria-label": "Dashboard" }, [
       colorButton,
@@ -84,11 +101,12 @@ export function createHeader({ onEdit, onAdd, onTidy, onSettings, onPickDay = ()
         ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(colorDay)
         : "";
       day.hidden = !colorDay;
-      colorButton.title = colorDay
-        ? `The colors of ${day.textContent}: pick another day`
-        : "Today's colors: pick another day";
+      const whose = colorDay ? `The colors of ${day.textContent}` : "Today's colors";
+      colorButton.title = popovers ? `${whose}: pick another day` : `${whose}: click to copy`;
       picker.update({ selected: colorDay ?? now, today: now });
     },
+    /** Is the color calendar open? */
+    isPickerOpen: () => popovers && picker.isOpen(),
     setEditing(editing) {
       editButton.textContent = editing ? "Done" : "Edit";
       editButton.classList.toggle("dg-pill--accent", editing);

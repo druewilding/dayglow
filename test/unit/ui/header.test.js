@@ -54,13 +54,26 @@ describe("the header", () => {
 
   it("opens the color calendar from the color", () => {
     const onPickDay = vi.fn();
-    const header = createHeader({ onEdit() {}, onAdd() {}, onTidy() {}, onSettings() {}, onPickDay });
+    const header = createHeader({ onEdit() {}, onAdd() {}, onTidy() {}, onSettings() {}, onPickDay, popovers: true });
     header.update({ now: new Date(2026, 11, 11, 14), locale: "en-GB", color: "#bce166" });
     expect(header.element.querySelector(".dg-swatch").popoverTargetElement).toBe(
       header.element.querySelector(".dg-days")
     );
     [...header.element.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
     expect(onPickDay).toHaveBeenCalledWith(new Date(2026, 11, 3));
+  });
+
+  it("copies the color instead, where the browser can't show the calendar", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    const header = createHeader({ onEdit() {}, onAdd() {}, onTidy() {}, onSettings() {}, popovers: false });
+    header.update({ now: new Date(2026, 11, 11, 14), locale: "en-GB", color: "#bce166" });
+    expect(header.element.querySelector(".dg-days")).toBeNull();
+    expect(header.isPickerOpen()).toBe(false);
+    header.element.querySelector(".dg-swatch").click();
+    expect(writeText).toHaveBeenCalledWith("#bce166");
+    expect(header.element.querySelector(".dg-swatch").title).toBe("Today's colors: click to copy");
+    vi.unstubAllGlobals();
   });
 
   it("has buttons for editing, adding, tidying and settings", () => {

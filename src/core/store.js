@@ -2,6 +2,7 @@
 // connections and appearance. It lives in this browser's localStorage and
 // nowhere else. Export and import move it to another computer as a file.
 
+import { parseDate } from "./format.js";
 import { secretKeys } from "./widget.js";
 
 export const STORAGE_KEY = "dayglow:config";
@@ -61,7 +62,7 @@ export function normalizeConfig(raw) {
   const connections = isObject(raw.connections) ? raw.connections : {};
   const appearance = isObject(raw.appearance) ? raw.appearance : {};
   const text = (value) => (typeof value === "string" ? value : "");
-  const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value ?? "") ? value : "");
+  const day = (value) => (typeof value === "string" && parseDate(value) ? value : "");
 
   return {
     version: CONFIG_VERSION,
@@ -108,13 +109,21 @@ export function withoutSecrets(config, registry) {
   return copy;
 }
 
+/** The config without the day picked in the color calendar: that's this computer's, for today. */
+function withoutPickedDay(config) {
+  const appearance = { ...config.appearance };
+  delete appearance.colorDay;
+  delete appearance.colorDayPickedOn;
+  return { ...config, appearance };
+}
+
 /** A file's worth of setup, to import on another computer. */
 export function exportConfig(config, registry, { includeSecrets = false, now = new Date() } = {}) {
   return {
     app: EXPORT_APP,
     exportedAt: now.toISOString(),
     includesSecrets: includeSecrets,
-    config: includeSecrets ? structuredClone(config) : withoutSecrets(config, registry),
+    config: withoutPickedDay(includeSecrets ? structuredClone(config) : withoutSecrets(config, registry)),
   };
 }
 
@@ -127,7 +136,8 @@ export function exportFileName(now = new Date()) {
 /**
  * Reads an exported file (as text or parsed). Anything the file leaves out,
  * like the GitHub token and Google client ID in an export without secrets,
- * is kept from the current setup, so importing never logs you out.
+ * is kept from the current setup, so importing never logs you out. The day
+ * picked in the color calendar is always this computer's own.
  */
 export function importConfig(input, current) {
   let parsed = input;
@@ -142,6 +152,8 @@ export function importConfig(input, current) {
   const config = normalizeConfig(parsed.config);
   if (!config.connections.github.token) config.connections.github.token = current.connections.github.token;
   if (!config.connections.google.clientId) config.connections.google.clientId = current.connections.google.clientId;
+  config.appearance.colorDay = current.appearance.colorDay;
+  config.appearance.colorDayPickedOn = current.appearance.colorDayPickedOn;
   return config;
 }
 

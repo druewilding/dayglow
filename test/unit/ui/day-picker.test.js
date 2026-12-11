@@ -50,8 +50,38 @@ describe("the color calendar", () => {
   });
 
   it("only offers Today when another day is showing", () => {
-    expect(setup().buttonCalled("Today").disabled).toBe(true);
-    expect(setup({ selected: new Date(2026, 11, 3) }).buttonCalled("Today").disabled).toBe(false);
+    const { buttonCalled, onPick } = setup();
+    expect(buttonCalled("Today").getAttribute("aria-disabled")).toBe("true");
+    buttonCalled("Today").click();
+    expect(onPick).not.toHaveBeenCalled();
+    expect(
+      setup({ selected: new Date(2026, 11, 3) })
+        .buttonCalled("Today")
+        .getAttribute("aria-disabled")
+    ).toBe("false");
+  });
+
+  it("keeps the same day buttons, and so the focus, when a day is picked or it's updated", () => {
+    const { picker, day } = setup();
+    document.body.append(picker.element);
+    const three = day(3);
+    three.focus();
+    three.click();
+    picker.update({ selected: new Date(2026, 11, 3), today });
+    picker.update({ selected: new Date(2026, 11, 3), today: new Date(2026, 11, 11, 14, 0, 30) });
+    expect(day(3)).toBe(three);
+    expect(document.activeElement).toBe(three);
+    expect(three.classList.contains("is-selected")).toBe(true);
+    picker.element.remove();
+  });
+
+  it("says it's closed where the browser doesn't know about popovers", () => {
+    const { picker } = setup();
+    picker.element.matches = () => {
+      throw new SyntaxError("':popover-open' is not a valid selector");
+    };
+    expect(picker.isOpen()).toBe(false);
+    expect(() => picker.update({ selected: new Date(2026, 11, 3), today })).not.toThrow();
   });
 
   it("steps through the months", () => {

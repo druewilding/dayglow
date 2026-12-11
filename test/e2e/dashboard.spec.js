@@ -3,6 +3,22 @@ import { getDailyColor, getDailyPalette } from "daily-color";
 
 import { card, fakeServices, fixtures, savedConfig, startWith } from "./helpers.js";
 
+/**
+ * Makes Math.random the same every time, so a random day is always the same
+ * one: SURPRISE. Not one number over and over, which could trip up code that
+ * keeps trying until it gets something new.
+ */
+function fixedRandom() {
+  let seed = 1;
+  Math.random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+// The first random number above is 16806 / 2147483646, which picks the first day this century
+const FIRST_RANDOM_DAY = "1 Jan 2000";
+
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-11T14:20:00+01:00") });
   await fakeServices(page);
@@ -45,8 +61,9 @@ test.describe("a first visit", () => {
     await page.goto("./?date=today");
     await expect(hex).toHaveText(getDailyColor(new Date(2026, 11, 11)));
     await expect(page.locator(".dg-swatch__day")).toBeHidden();
+    await page.addInitScript(fixedRandom);
     await page.goto("./?date=random");
-    await expect(page.locator(".dg-swatch__day")).toHaveText(/20\d\d$/);
+    await expect(page.locator(".dg-swatch__day")).toHaveText(FIRST_RANDOM_DAY);
   });
 });
 
@@ -78,14 +95,55 @@ test.describe("the color calendar", () => {
 
   test("surprises you with a day this century, and copies its color", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(fixedRandom);
     await page.goto("./");
     await page.locator(".dg-swatch").click();
     const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
     await calendar.getByRole("button", { name: "Surprise me" }).click();
-    await expect(page.locator(".dg-swatch__day")).toHaveText(/20\d\d$/);
+    // Always the same day, as Math.random is fixed, but which one depends on what used it first
+    await expect(page.locator(".dg-swatch__day")).toHaveText(/^\d{1,2} \w{3} 20\d\d$/);
+    const surprise = new Date(await page.locator(".dg-swatch__day").textContent());
+    await expect(page.locator(".dg-swatch__hex")).toHaveText(getDailyColor(surprise));
     const hex = await page.locator(".dg-swatch__hex").textContent();
     await calendar.getByRole("button", { name: `Copy ${hex}` }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(hex);
+  });
+
+  test("keeps a picked day after a reload, even when the address had ?date=", async ({ page }) => {
+    await page.goto("./?date=tomorrow");
+    await page.locator(".dg-swatch").click();
+    const other = getDailyColor(new Date(2026, 11, 3));
+    await page.getByRole("button", { name: `3 December 2026, ${other}` }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.reload();
+    await expect(page.locator(".dg-swatch__hex")).toHaveText(other);
+  });
+
+  test("keeps the keyboard focus on the day picked", async ({ page }) => {
+    await page.goto("./");
+    await page.locator(".dg-swatch").click();
+    const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
+    const three = calendar.getByRole("button", { name: /^3 December 2026/ });
+    await three.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".dg-swatch__day")).toHaveText("3 Dec 2026");
+    await expect(three).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(calendar.getByRole("button", { name: /^4 December 2026/ })).toBeFocused();
+  });
+
+  test("closes on Escape without ending edit mode", async ({ page }) => {
+    await page.goto("./");
+    await page.locator('[data-action="edit"]').click();
+    await expect(page.locator("body")).toHaveClass(/is-editing/);
+    await page.locator(".dg-swatch").click();
+    const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
+    await expect(calendar).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(calendar).toBeHidden();
+    await expect(page.locator("body")).toHaveClass(/is-editing/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("body")).not.toHaveClass(/is-editing/);
   });
 
   test("closes when you click somewhere else", async ({ page }) => {

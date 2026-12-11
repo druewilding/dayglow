@@ -299,6 +299,11 @@ body {
   display: none;
 }
 
+/* Tokens and client IDs show as dots, without being password boxes */
+.dg-secret {
+  -webkit-text-security: disc;
+}
+
 /* ── The color calendar ──────────────────────────────────────────────── */
 
 .dg-days {
@@ -421,6 +426,11 @@ body {
   border-color: transparent;
   background: var(--dg-fill);
   color: var(--dg-on-fill);
+}
+
+.dg-days__today[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .dg-days__copy.klods-button {
