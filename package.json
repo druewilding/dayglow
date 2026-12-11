@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "description": "A gorgeous, customisable dashboard in the colours of the day",
   "keywords": [
-    "dashboard",
     "daily-color",
+    "dashboard",
     "widgets"
   ],
   "homepage": "https://www.druewilding.com/dayglow/",
@@ -32,7 +32,6 @@
     "test:e2e": "TZ=Europe/Copenhagen playwright test",
     "test:watch": "TZ=Europe/Copenhagen vitest"
   },
-  "prettier": "eslint-config-plus-prettier/prettier",
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.1",
@@ -47,5 +46,6 @@
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },
-  "private": true
+  "private": true,
+  "prettier": "eslint-config-plus-prettier/prettier"
 }
