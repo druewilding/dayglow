@@ -27,6 +27,7 @@
     "lint:check": "eslint",
     "package:lint": "npx npm-package-json-lint .",
     "preview": "vite preview",
+    "screenshots": "TZ=Europe/Copenhagen playwright test --config playwright.screenshots.config.js",
     "test": "TZ=Europe/Copenhagen vitest run",
     "test:e2e": "TZ=Europe/Copenhagen playwright test",
     "test:watch": "TZ=Europe/Copenhagen vitest"
