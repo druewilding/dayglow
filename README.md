@@ -8,12 +8,11 @@ Fancy another day's colors? Click the color at the top for a calendar of every d
 
 **[druewilding.com/dayglow](https://www.druewilding.com/dayglow/)**
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshot-light.jpg" />
-  <img src="docs/screenshot-dark.jpg" alt="dayglow in the colors of 11 December 2026: a clock, the weather in Copenhagen with sunrise and sunset, the colors of the day, a calendar, pull requests, a count-up and a countdown to New Year, on frosted glass over a green and gold aurora." />
-</picture>
+![dayglow in dark mode, in the day's own green: a clock, the weather in Copenhagen with sunrise and sunset, the colors of the day, a calendar, pull requests, a count-up and a countdown to New Year, on frosted glass over a green and gold aurora.](docs/screenshot-dark.jpg)
 
-<sub>Dark in the day's own green, or light in the pink of another day picked from the color calendar, to match your own GitHub. The events and pull requests are made up.</sub>
+![The same dashboard in light mode, in the pink of 15 December, picked from the color calendar.](docs/screenshot-light.jpg)
+
+<sub>Dark in the day's own green, and light in the pink of another day, picked from the color calendar. The events and pull requests are made up.</sub>
 
 ## Widgets
 
