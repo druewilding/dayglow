@@ -1,10 +1,13 @@
 name: Release please
 
-# Run by hand when you're ready (Actions → Release please → Run workflow):
-# the first run opens a pull request with the next version and changelog, and
-# running it again once that's merged makes the release, which deploys itself.
+# Run by hand when you're ready (Actions → Release please → Run workflow): it
+# opens a pull request with the next version and changelog. Merging that pull
+# request runs it again, which makes the release, which deploys itself.
 on:
   workflow_dispatch:
+  pull_request:
+    types: [closed]
+    branches: [main]
 
 permissions:
   contents: write
@@ -12,6 +15,11 @@ permissions:
 
 jobs:
   release-please:
+    # Only for release please's own pull requests, and only once they're merged
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged &&
+      startsWith(github.event.pull_request.head.ref, 'release-please--'))
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
