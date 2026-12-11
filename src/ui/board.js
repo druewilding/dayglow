@@ -5,7 +5,7 @@
 
 import { el } from "klods-js";
 
-import { COLUMNS, moveItem, resizeItem, rowCount, sortByPosition } from "../core/grid.js";
+import { COLUMNS, moveItem, resizeItem, rowCount, sameLayout, snap, sortByPosition } from "../core/grid.js";
 import { createCard } from "./card.js";
 
 const EXTRA_ROWS_WHILE_EDITING = 4;
@@ -13,20 +13,30 @@ const EXTRA_ROWS_WHILE_EDITING = 4;
 const layoutOf = (widgets) => widgets.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }));
 const limitsOf = (definition) => definition?.size ?? {};
 
-/** Slides cards from where they were to where they are now. */
+const slides = new WeakMap();
+
+/**
+ * Slides cards from where they were on screen (`before`, measured mid-slide
+ * if they were already sliding) to where they are now. A slide that's still
+ * going is stopped first, so where a card now belongs is measured without it:
+ * otherwise a card that changes course mid-slide would jump.
+ */
 function animateFrom(before, elements) {
-  if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   for (const element of elements) {
+    slides.get(element)?.cancel();
+    slides.delete(element);
     const from = before.get(element);
-    if (!from) continue;
+    if (!from || still) continue;
     const to = element.getBoundingClientRect();
     const dx = from.left - to.left;
     const dy = from.top - to.top;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-    element.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
+    const slide = element.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
       duration: 260,
       easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
     });
+    if (slide) slides.set(element, slide);
   }
 }
 
@@ -126,16 +136,21 @@ export function createBoard({ store, registry, services, actions }) {
       place(placeholder, start);
     }
 
+    // How far the pointer has gone, in whole cells, with some give at the halfway point.
+    let cells = { x: 0, y: 0 };
+
     const onMove = (move) => {
       const dx = move.clientX - origin.x;
       const dy = move.clientY - origin.y;
+      cells = { x: snap(dx / unit.x, cells.x), y: snap(dy / unit.y, cells.y) };
       let next;
       if (resizing) {
-        next = resizeItem(snapshot, id, start.w + Math.round(dx / unit.x), start.h + Math.round(dy / unit.y), limits);
+        next = resizeItem(snapshot, id, start.w + cells.x, start.h + cells.y, limits);
       } else {
-        element.style.transform = `translate(${dx}px, ${dy}px)`;
-        next = moveItem(snapshot, id, start.x + Math.round(dx / unit.x), start.y + Math.round(dy / unit.y), limits);
+        element.style.translate = `${dx}px ${dy}px`;
+        next = moveItem(snapshot, id, start.x + cells.x, start.y + cells.y, limits);
       }
+      if (sameLayout(next, preview)) return;
       const target = next.find((item) => item.id === id);
       const was = preview.find((item) => item.id === id);
       preview = next;
@@ -153,7 +168,7 @@ export function createBoard({ store, registry, services, actions }) {
       handle.removeEventListener("pointerup", onUp);
       handle.removeEventListener("pointercancel", onUp);
       const before = new Map([[element, element.getBoundingClientRect()]]);
-      element.style.transform = "";
+      element.style.translate = "";
       element.classList.remove("is-dragging", "is-resizing");
       root.classList.remove("is-arranging");
       placeholder.remove();

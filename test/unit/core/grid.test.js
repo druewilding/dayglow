@@ -7,7 +7,9 @@ import {
   moveItem,
   resizeItem,
   rowCount,
+  sameLayout,
   settle,
+  snap,
   sortByPosition,
   tidy,
 } from "../../../src/core/grid.js";
@@ -152,5 +154,33 @@ describe("rowCount and sortByPosition", () => {
   it("sorts top to bottom, then left to right", () => {
     const layout = [item("c", 4, 2), item("b", 4, 0), item("a", 0, 0)];
     expect(sortByPosition(layout).map((i) => i.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("snap", () => {
+  it("moves to the nearest cell once clearly past halfway", () => {
+    expect(snap(0.7, 0)).toBe(1);
+    expect(snap(2.2, 0)).toBe(2);
+    expect(snap(-0.7, 0)).toBe(-1);
+  });
+
+  it("stays put near the halfway point, whichever way it's coming from", () => {
+    expect(snap(0.55, 0)).toBe(0);
+    expect(snap(0.45, 1)).toBe(1);
+    expect(snap(0.3, 1)).toBe(0);
+  });
+});
+
+describe("sameLayout", () => {
+  it("is true when every item is in the same place, in any order", () => {
+    expect(sameLayout([item("a", 0, 0), item("b", 2, 0)], [item("b", 2, 0), item("a", 0, 0)])).toBe(true);
+  });
+
+  it("is false when anything moved, changed size or is missing", () => {
+    const layout = [item("a", 0, 0), item("b", 2, 0)];
+    expect(sameLayout(layout, [item("a", 0, 1), item("b", 2, 0)])).toBe(false);
+    expect(sameLayout(layout, [item("a", 0, 0, 3), item("b", 2, 0)])).toBe(false);
+    expect(sameLayout(layout, [item("a", 0, 0), item("c", 2, 0)])).toBe(false);
+    expect(sameLayout(layout, [item("a", 0, 0)])).toBe(false);
   });
 });

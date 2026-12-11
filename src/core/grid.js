@@ -96,6 +96,25 @@ export function tidy(layout) {
   return layout.map((item) => result.get(item.id));
 }
 
+/**
+ * Turns a pointer's distance in cells (say 1.4) into whole cells, with a
+ * little give: it stays at `current` until the pointer is clearly past the
+ * halfway point, so a pointer resting near it doesn't flip back and forth.
+ */
+export function snap(cells, current, give = 0.15) {
+  return Math.abs(cells - current) < 0.5 + give ? current : Math.round(cells);
+}
+
+/** Do two layouts put every item in the same place? */
+export function sameLayout(a, b) {
+  if (a.length !== b.length) return false;
+  const places = new Map(b.map((item) => [item.id, item]));
+  return a.every((item) => {
+    const other = places.get(item.id);
+    return other && other.x === item.x && other.y === item.y && other.w === item.w && other.h === item.h;
+  });
+}
+
 /** How many rows the layout reaches down to. */
 export function rowCount(layout) {
   return layout.reduce((rows, item) => Math.max(rows, item.y + item.h), 0);
