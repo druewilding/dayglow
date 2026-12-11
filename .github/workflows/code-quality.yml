@@ -51,8 +51,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # GitHub's Ubuntu runner already has the libraries Chromium needs, so
+      # this skips --with-deps: that ran apt, which took ~20s (mostly fonts for
+      # scripts the tests don't use) and sometimes hung for minutes. Add it
+      # back if Chromium ever fails to start.
       - name: Install a browser for the end-to-end tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
+        timeout-minutes: 3
 
       - name: Run end-to-end tests
         run: npm run test:e2e
