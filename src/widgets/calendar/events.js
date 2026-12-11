@@ -27,7 +27,10 @@ export async function calendarApi(path, { google, fetchJson, signal }) {
   }
 }
 
-/** The calendars you can see, for the settings' list. */
+/**
+ * The calendars you can see, for the settings' list: the main one first, then
+ * by name, sorted in `context.locale` (the browser's own language if none).
+ */
 export async function listCalendars(context) {
   const response = await calendarApi("/users/me/calendarList?minAccessRole=reader", context);
   return (response.items ?? [])
@@ -36,7 +39,7 @@ export async function listCalendars(context) {
       label: calendar.summaryOverride || calendar.summary,
       primary: !!calendar.primary,
     }))
-    .sort((a, b) => Number(b.primary) - Number(a.primary) || a.label.localeCompare(b.label));
+    .sort((a, b) => Number(b.primary) - Number(a.primary) || a.label.localeCompare(b.label, context.locale));
 }
 
 export function eventsPath(calendarId, from, to) {
