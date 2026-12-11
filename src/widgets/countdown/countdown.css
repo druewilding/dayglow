@@ -50,6 +50,11 @@
   font-size: clamp(0.8rem, 6cqmin, 1.1rem);
 }
 
+/* Some room between the numbers and what they're counting down to */
+.countdown__units + .countdown__note {
+  margin-top: clamp(0.25rem, 4cqh, 0.75rem);
+}
+
 .countdown__big {
   display: flex;
   align-items: center;
