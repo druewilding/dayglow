@@ -7,13 +7,28 @@ import { defineWidget, NeedsSetup } from "../../core/widget.js";
 
 const DAY = 1000 * 60 * 60 * 24;
 
-/** The units, with as many decimals as howoldami shows: enough that something always moves. */
 export const UNITS = [
-  { key: "years", label: "years", decimals: 7 },
-  { key: "months", label: "months", decimals: 5 },
-  { key: "weeks", label: "weeks", decimals: 4 },
-  { key: "days", label: "days", decimals: 3 },
+  { key: "years", label: "years" },
+  { key: "months", label: "months" },
+  { key: "weeks", label: "weeks" },
+  { key: "days", label: "days" },
 ];
+
+/** How many digits every row shows, so the rows line up. Plenty for something to always be moving. */
+export const DIGITS = 8;
+
+/**
+ * `value` with `digits` digits in all: the whole part, then as many decimals
+ * as fit. So 46.2755962 becomes "46.275596" and 16901.6621 becomes "16901.662".
+ */
+export function toDigits(value, digits = DIGITS) {
+  const whole = String(Math.trunc(Math.abs(value))).length;
+  let decimals = Math.max(0, digits - whole);
+  let text = value.toFixed(decimals);
+  // Rounding up can add a digit in front (9.9999999 to 10.000000), so take one off the end.
+  while (decimals > 0 && text.replace(/\D/g, "").length > digits) text = value.toFixed(--decimals);
+  return text;
+}
 
 /**
  * How long it's been since `start`, in years, months, weeks and days, all
@@ -114,7 +129,7 @@ export default defineWidget({
 
     const values = elapsed(start, now);
     for (const row of view.rows) {
-      const text = values[row.unit.key].toFixed(row.unit.decimals);
+      const text = toDigits(values[row.unit.key]);
       flipTo(row.value, text, row.previous, settings.flip !== false);
       row.previous = text;
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { NeedsSetup } from "../../../../src/core/widget.js";
-import countUp, { elapsed } from "../../../../src/widgets/count-up/index.js";
+import countUp, { elapsed, toDigits } from "../../../../src/widgets/count-up/index.js";
 
 describe("elapsed", () => {
   it("counts whole years on the anniversary", () => {
@@ -22,6 +22,27 @@ describe("elapsed", () => {
   });
 });
 
+describe("toDigits", () => {
+  it("fills the digits with as many decimals as fit", () => {
+    expect(toDigits(46.27559621)).toBe("46.275596");
+    expect(toDigits(555.245123)).toBe("555.24512");
+    expect(toDigits(16901.6621)).toBe("16901.662");
+    expect(toDigits(0.0027379)).toBe("0.0027379");
+  });
+
+  it("drops the point once the whole part is long enough", () => {
+    expect(toDigits(123456789.4)).toBe("123456789");
+  });
+
+  it("keeps the digits even when rounding adds one in front", () => {
+    expect(toDigits(9.999999999)).toBe("10.000000");
+  });
+
+  it("counts digits the same way for negative numbers", () => {
+    expect(toDigits(-46.27559621)).toBe("-46.275596");
+  });
+});
+
 const draw = (root, settings, now) =>
   countUp.render(root, {
     settings: { title: "Me", start: "2000-01-01", units: ["years", "days"], flip: true, ...settings },
@@ -29,11 +50,11 @@ const draw = (root, settings, now) =>
   });
 
 describe("the count up", () => {
-  it("shows each unit with as many decimals as howoldami", () => {
+  it("shows every unit with the same number of digits", () => {
     const root = document.createElement("div");
     draw(root, {}, new Date(2026, 0, 1));
     const values = [...root.querySelectorAll(".count-up__value")].map((value) => value.textContent);
-    expect(values).toEqual(["26.0000000", "9497.000"]);
+    expect(values).toEqual(["26.000000", "9497.0000"]);
     expect([...root.querySelectorAll(".count-up__unit")].map((unit) => unit.textContent)).toEqual(["years", "days"]);
   });
 
@@ -43,7 +64,7 @@ describe("the count up", () => {
     const before = [...root.querySelectorAll(".count-up__char")];
     draw(root, { units: ["days"] }, new Date(2026, 0, 1, 0, 1, 30));
     const after = [...root.querySelectorAll(".count-up__char")];
-    expect(after.map((char) => char.textContent).join("")).toBe("9497.001");
+    expect(after.map((char) => char.textContent).join("")).toBe("9497.0010");
     const flipped = after.filter((char) => char.classList.contains("count-up__flip"));
     expect(flipped.map((char) => char.textContent)).toEqual(["1"]);
     expect(after[0]).toBe(before[0]);

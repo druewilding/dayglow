@@ -65,7 +65,7 @@ test.describe("widgets", () => {
     await expect(dialog).toContainText("Counting up from");
     await dialog.getByLabel("Counting up from").fill("2000-01-01");
     await dialog.locator('[data-action="save"]').click();
-    await expect(card(page, "count-up").locator(".count-up__value").first()).toHaveText(/^26\.94\d{5}$/);
+    await expect(card(page, "count-up").locator(".count-up__value").first()).toHaveText(/^26\.94\d{4}$/);
   });
 
   test("find a place for the weather", async ({ page }) => {
