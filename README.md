@@ -142,7 +142,7 @@ Put its tests in `test/unit/widgets/<type>/`, and a stand-in for any service it 
 
 ## Releasing
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` …). Release please runs when you ask it to (**Actions → Release please → Run workflow**). It opens a pull request with the next version and changelog. Merge that, then run release please again: it makes the release, and deploy please puts that release on GitHub Pages. Open dashboards notice within the hour and reload themselves. Update please keeps the dependencies up to date once a month.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` …). Release please runs when you ask it to (**Actions → Release please → Run workflow**). It opens a pull request with the next version and changelog. Merging it runs release please again by itself: it makes the release, and deploy please puts that release on GitHub Pages. Open dashboards notice within the hour and reload themselves. Update please keeps the dependencies up to date once a month.
 
 ### Setting up the repo
 
