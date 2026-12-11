@@ -33,7 +33,7 @@
   },
   "prettier": "eslint-config-plus-prettier/prettier",
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.1",
     "daily-color": "^4.3.0",
     "klods-css": "^2.2.1",

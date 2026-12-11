@@ -38,7 +38,7 @@
 
 :root {
   --dg-font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --dg-font-display: "Bricolage Grotesque Variable", var(--dg-font);
+  --dg-font-display: "Familjen Grotesk Variable", var(--dg-font);
   --dg-gap: clamp(12px, 1.3vw, 20px);
   --dg-radius: 1.6rem;
   --dg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);

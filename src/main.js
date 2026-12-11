@@ -1,5 +1,5 @@
 import "@fontsource-variable/inter";
-import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/familjen-grotesk";
 import "klods-css";
 import "./styles/app.css";
 
