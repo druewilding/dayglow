@@ -54,7 +54,7 @@ describe("normalizeConfig", () => {
       version: CONFIG_VERSION,
       widgets: [],
       connections: { github: { token: "" }, google: { clientId: "" } },
-      appearance: { mode: "auto", motion: true, name: "" },
+      appearance: { mode: "auto", motion: true, name: "", colorDay: "" },
     });
   });
 
@@ -84,6 +84,11 @@ describe("normalizeConfig", () => {
 
   it("only accepts known appearance modes", () => {
     expect(normalizeConfig({ appearance: { mode: "neon" } }).appearance.mode).toBe("auto");
+  });
+
+  it("keeps another day's colors only as a proper date", () => {
+    expect(normalizeConfig({ appearance: { colorDay: "2041-06-03" } }).appearance.colorDay).toBe("2041-06-03");
+    expect(normalizeConfig({ appearance: { colorDay: "next Tuesday" } }).appearance.colorDay).toBe("");
   });
 
   it("refuses things that aren't configs", () => {

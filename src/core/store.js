@@ -73,6 +73,8 @@ export function normalizeConfig(raw) {
       mode: ["auto", "dark", "light"].includes(appearance.mode) ? appearance.mode : "auto",
       motion: appearance.motion !== false,
       name: text(appearance.name),
+      // Another day's colors, as "2041-06-03", or "" to follow today
+      colorDay: /^\d{4}-\d{2}-\d{2}$/.test(appearance.colorDay ?? "") ? appearance.colorDay : "",
     },
   };
 }

@@ -4,6 +4,8 @@ A gorgeous, customisable dashboard in the colors of the day.
 
 Every day has its own color, from [daily-color](https://www.druewilding.com/daily-color/), and dayglow is painted in it: a slowly drifting aurora of the day's color and the colors that go with it, with frosted-glass widgets on top. At midnight it all fades into the next day's colors.
 
+Fancy another day's colors? Click the color at the top for a calendar of every day in its own color, or **🎲 Surprise me** for any day this century. dayglow keeps the day you picked until you go back to **Today**.
+
 **[druewilding.com/dayglow](https://www.druewilding.com/dayglow/)**
 
 ## Widgets

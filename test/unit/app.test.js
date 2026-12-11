@@ -43,6 +43,19 @@ describe("the app", () => {
     expect(root.querySelector(".dg-swatch__hex").textContent).toBe(theme.palette.color);
   });
 
+  it("shows the colors of a picked day, keeps them, and goes back to today", () => {
+    const { root } = start();
+    const fill = () => document.documentElement.style.getPropertyValue("--dg-fill");
+    const other = new Date(2026, 11, 3);
+    [...root.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
+    expect(fill()).toBe(buildTheme(other, document.documentElement.dataset.mode).fill);
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(buildTheme(other, "dark").palette.color);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).appearance.colorDay).toBe("2026-12-03");
+    [...root.querySelectorAll(".dg-days button")].find((button) => button.textContent === "Today").click();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).appearance.colorDay).toBe("");
+    expect(fill()).toBe(buildTheme(new Date(2026, 11, 11), document.documentElement.dataset.mode).fill);
+  });
+
   it("saves defaults for new cards, so 'now' stays the moment they were added", () => {
     start({ widgets: [{ id: "a", type: "countdown", x: 0, y: 0, w: 4, h: 3 }] });
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));

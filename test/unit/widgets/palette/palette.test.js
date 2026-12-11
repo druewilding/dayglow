@@ -19,3 +19,15 @@ it("draws a swatch for each, which says its hex", () => {
   expect(buttons).toHaveLength(swatches(colors).length);
   expect(buttons[0].textContent).toContain(colors.color);
 });
+
+it("names the big swatch after the day, when it isn't today", () => {
+  const root = document.createElement("div");
+  const now = new Date(2026, 11, 11, 14);
+  const name = () => root.querySelector(".palette__swatch--big .palette__name").textContent;
+  palette.render(root, { theme: { date: new Date(2026, 11, 11), palette: getDailyPalette(now) }, now });
+  expect(name()).toBe("Today");
+  const other = new Date(2026, 11, 3);
+  palette.render(root, { theme: { date: other, palette: getDailyPalette(other) }, now });
+  // In the browser's own language, like the rest of the dashboard
+  expect(name()).toBe(other.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }));
+});

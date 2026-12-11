@@ -36,6 +36,54 @@ test.describe("a first visit", () => {
   });
 });
 
+test.describe("the color calendar", () => {
+  test("opens from the color, and shows a picked day's colors until you go back to today", async ({ page }) => {
+    await page.goto("./");
+    const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
+    await page.locator(".dg-swatch").click();
+    await expect(calendar).toBeVisible();
+    await expect(calendar.locator(".dg-days__title")).toHaveText("December 2026");
+
+    const other = getDailyColor(new Date(2026, 11, 3));
+    await calendar.getByRole("button", { name: `3 December 2026, ${other}` }).click();
+    await expect(page.locator(".dg-swatch__hex")).toHaveText(other);
+    await expect(page.locator(".dg-swatch__day")).toHaveText("3 Dec 2026");
+    await expect(card(page, "palette").locator(".palette__swatch--big")).toContainText(other);
+    await expect(calendar).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(calendar).toBeHidden();
+    await page.reload();
+    await expect(page.locator(".dg-swatch__hex")).toHaveText(other);
+
+    await page.locator(".dg-swatch").click();
+    await calendar.getByRole("button", { name: "Today" }).click();
+    await expect(page.locator(".dg-swatch__hex")).toHaveText(getDailyColor(new Date(2026, 11, 11)));
+    await expect(page.locator(".dg-swatch__day")).toBeHidden();
+  });
+
+  test("surprises you with a day this century, and copies its color", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("./");
+    await page.locator(".dg-swatch").click();
+    const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
+    await calendar.getByRole("button", { name: "Surprise me" }).click();
+    await expect(page.locator(".dg-swatch__day")).toHaveText(/20\d\d$/);
+    const hex = await page.locator(".dg-swatch__hex").textContent();
+    await calendar.getByRole("button", { name: `Copy ${hex}` }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(hex);
+  });
+
+  test("closes when you click somewhere else", async ({ page }) => {
+    await page.goto("./");
+    await page.locator(".dg-swatch").click();
+    const calendar = page.getByRole("dialog", { name: "Pick a day's colors" });
+    await expect(calendar).toBeVisible();
+    await page.locator(".dg-hello").click();
+    await expect(calendar).toBeHidden();
+  });
+});
+
 test.describe("widgets", () => {
   test("can be added from the gallery, more than once", async ({ page }) => {
     await startWith(page, { widgets: [] });

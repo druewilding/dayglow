@@ -4,9 +4,10 @@
 
 import { button, el, showToast } from "klods-js";
 
+import { parseDate } from "./core/format.js";
 import { tidy } from "./core/grid.js";
 import { fetchJson as defaultFetchJson } from "./core/http.js";
-import { repeat, watchDay } from "./core/scheduler.js";
+import { dayKey, repeat, watchDay } from "./core/scheduler.js";
 import { createStore } from "./core/store.js";
 import { buildTheme, faviconSvg, resolveMode, themeVariables } from "./core/theme.js";
 import { withDefaults } from "./core/widget.js";
@@ -57,10 +58,15 @@ export function createApp({
   const stackQuery = win.matchMedia(STACK_BELOW);
   let theme;
   let editing = false;
+  // ?date= in the address shows that day, until another day is picked
+  let previewDate = themeDate;
+
+  /** The day whose colors to show, or null for today. */
+  const colorDay = () => previewDate ?? parseDate(store.get().appearance.colorDay);
 
   function applyTheme() {
     const { appearance } = store.get();
-    theme = buildTheme(themeDate ?? new Date(), resolveMode(appearance.mode, prefersDark.matches));
+    theme = buildTheme(colorDay() ?? new Date(), resolveMode(appearance.mode, prefersDark.matches));
     const html = doc.documentElement;
     for (const [name, value] of Object.entries(themeVariables(theme))) html.style.setProperty(name, value);
     html.dataset.mode = theme.mode;
@@ -121,6 +127,12 @@ export function createApp({
         config.widgets = config.widgets.map((item) => tidied.get(item.id));
       }, "layout"),
     onSettings: () => openAppSettings(app),
+    onPickDay: (date) => {
+      previewDate = undefined;
+      store.update((config) => {
+        config.appearance.colorDay = date ? dayKey(date) : "";
+      }, "appearance");
+    },
   });
   const board = createBoard({ store, registry, services, actions });
   const empty = el("div", { class: "dg-empty" }, [
@@ -144,6 +156,7 @@ export function createApp({
       name: store.get().appearance.name,
       locale: undefined,
       color: theme.palette.color,
+      colorDay: colorDay(),
     });
 
   board.sync(store.get());

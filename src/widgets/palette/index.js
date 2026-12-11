@@ -3,12 +3,13 @@ import "./palette.css";
 import { contrastColor } from "daily-color";
 import { el, showToast } from "klods-js";
 
+import { sameDay } from "../../core/days.js";
 import { defineWidget } from "../../core/widget.js";
 
-/** The day's palette as named swatches, the day's color first. */
-export function swatches(palette) {
+/** The day's palette as named swatches, the day's color first, named `day`. */
+export function swatches(palette, day = "Today") {
   return [
-    { name: "Today", hex: palette.color },
+    { name: day, hex: palette.color },
     { name: "Complementary", hex: palette.complementary },
     { name: "Analogous", hex: palette.analogous[0] },
     { name: "Analogous", hex: palette.analogous[1] },
@@ -49,8 +50,12 @@ export default defineWidget({
   size: { w: 3, h: 4, minW: 2, minH: 2 },
   settings: [{ key: "title", label: "Name", type: "text", default: "" }],
   title: (settings) => settings.title || "Colors of the day",
-  render(root, { theme }) {
-    const [today, ...rest] = swatches(theme.palette);
+  render(root, { theme, now }) {
+    const day =
+      !theme.date || sameDay(theme.date, now)
+        ? "Today"
+        : theme.date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    const [today, ...rest] = swatches(theme.palette, day);
     root.replaceChildren(
       el("div", { class: "palette" }, [
         swatch(today, true),

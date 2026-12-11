@@ -287,6 +287,147 @@ body {
   font-size: 0.82rem;
 }
 
+/* Another day's colors are showing: say which day */
+.dg-swatch__day {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--dg-faint);
+  color: var(--dg-muted);
+  font-size: 0.8rem;
+}
+
+.dg-swatch__day[hidden] {
+  display: none;
+}
+
+/* ── The color calendar ──────────────────────────────────────────────── */
+
+.dg-days {
+  position: fixed;
+  inset: auto;
+  width: min(23rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--dg-faint);
+  border-radius: calc(var(--dg-radius) * 0.8);
+  background: var(--dg-glass-strong);
+  backdrop-filter: blur(40px) saturate(1.6);
+  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.6);
+  color: var(--dg-text);
+  font-family: var(--dg-font);
+}
+
+.dg-days:popover-open {
+  animation: dg-pop-in 220ms var(--dg-ease);
+}
+
+@keyframes dg-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.dg-days__bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.dg-days__title {
+  margin: 0;
+  font: 700 1.05rem var(--dg-font-display);
+  text-align: center;
+}
+
+.dg-days__step.klods-button {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.dg-days__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-days__weekday {
+  padding-bottom: 0.2rem;
+  color: var(--dg-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dg-days__day {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  /* A hairline so very pale and very dark days still show their edges */
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--dg-text) 14%, transparent);
+  background: var(--day);
+  color: var(--day-ink);
+  font: 650 0.8rem var(--dg-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--dg-ease),
+    box-shadow 150ms var(--dg-ease);
+}
+
+.dg-days__day:hover,
+.dg-days__day:focus-visible {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.25);
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+}
+
+/* Today gets a dot; the day showing gets a ring */
+.dg-days__day.is-today {
+  background: radial-gradient(circle at 50% 82%, var(--day-ink) 0 2px, transparent 2.5px), var(--day);
+}
+
+.dg-days__day.is-selected {
+  outline: 2px solid var(--dg-text);
+  outline-offset: 2px;
+}
+
+.dg-days__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.dg-days__foot .klods-button {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.dg-days__surprise.klods-button {
+  border-color: transparent;
+  background: var(--dg-fill);
+  color: var(--dg-on-fill);
+}
+
+.dg-days__copy.klods-button {
+  margin-left: auto;
+  font-family: var(--klods-font-mono);
+}
+
 body:not(.is-editing) .dg-only-editing {
   display: none;
 }

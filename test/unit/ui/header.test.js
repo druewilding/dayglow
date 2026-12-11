@@ -37,6 +37,32 @@ describe("the header", () => {
     expect(header.element.querySelector(".dg-swatch__hex").textContent).toBe("#bce166");
   });
 
+  it("says which day's colors are showing, when it isn't today", () => {
+    const header = createHeader({ onEdit() {}, onAdd() {}, onTidy() {}, onSettings() {} });
+    const day = () => header.element.querySelector(".dg-swatch__day");
+    header.update({ now: new Date(2026, 11, 11, 14), locale: "en-GB", color: "#bce166" });
+    expect(day().hidden).toBe(true);
+    header.update({
+      now: new Date(2026, 11, 11, 14),
+      locale: "en-GB",
+      color: "#55dcce",
+      colorDay: new Date(2026, 11, 3),
+    });
+    expect(day().hidden).toBe(false);
+    expect(day().textContent).toBe("3 Dec 2026");
+  });
+
+  it("opens the color calendar from the color", () => {
+    const onPickDay = vi.fn();
+    const header = createHeader({ onEdit() {}, onAdd() {}, onTidy() {}, onSettings() {}, onPickDay });
+    header.update({ now: new Date(2026, 11, 11, 14), locale: "en-GB", color: "#bce166" });
+    expect(header.element.querySelector(".dg-swatch").popoverTargetElement).toBe(
+      header.element.querySelector(".dg-days")
+    );
+    [...header.element.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
+    expect(onPickDay).toHaveBeenCalledWith(new Date(2026, 11, 3));
+  });
+
   it("has buttons for editing, adding, tidying and settings", () => {
     const handlers = { onEdit: vi.fn(), onAdd: vi.fn(), onTidy: vi.fn(), onSettings: vi.fn() };
     const header = createHeader(handlers);

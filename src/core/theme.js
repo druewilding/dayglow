@@ -78,6 +78,7 @@ export function buildTheme(date, mode) {
   const status = (hue) => readableOn({ l: dark ? 0.8 : 0.5, c: 0.16, h: hue }, hardest, 4.5);
 
   return {
+    date,
     mode,
     palette,
     hue: h,

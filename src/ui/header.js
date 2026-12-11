@@ -1,5 +1,7 @@
 import { button, el, showToast } from "klods-js";
 
+import { createDayPicker } from "./day-picker.js";
+
 /** "Good morning", "Good afternoon" … by the hour. */
 export function greeting(date, name = "") {
   const hour = date.getHours();
@@ -16,26 +18,37 @@ export function isoWeek(date) {
   return Math.ceil(((day - yearStart) / 86400000 + 1) / 7);
 }
 
-export function createHeader({ onEdit, onAdd, onTidy, onSettings }) {
+async function copy(hex) {
+  try {
+    await navigator.clipboard.writeText(hex);
+    showToast({ variant: "success", duration: 2000 }, `Copied ${hex}`);
+  } catch {
+    // Copying isn't allowed here: nothing to do
+  }
+}
+
+export function createHeader({ onEdit, onAdd, onTidy, onSettings, onPickDay = () => {}, random }) {
   const hello = el("h1", { class: "dg-hello" }).render();
   const today = el("p", { class: "dg-today" }).render();
   const swatch = el("span", { class: "dg-swatch__dot", "aria-hidden": "true" }).render();
   const hex = el("span", { class: "dg-swatch__hex" }).render();
-  const colorButton = el("button", { type: "button", class: "dg-swatch", title: "Today's color: click to copy" }, [
+  const day = el("span", { class: "dg-swatch__day" }).render();
+  const picker = createDayPicker({ onPick: (date) => onPickDay(date), onCopy: copy, random });
+  const colorButton = el("button", { type: "button", class: "dg-swatch", "aria-haspopup": "dialog" }, [
     swatch,
     hex,
+    day,
   ]).render();
-  colorButton.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(hex.textContent);
-      showToast({ variant: "success", duration: 2000 }, `Copied ${hex.textContent}`);
-    } catch {
-      // Copying isn't allowed here: nothing to do
-    }
+  // The browser opens and closes the calendar, and closes it on a click elsewhere or Escape
+  colorButton.popoverTargetElement = picker.element;
+  picker.element.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "open") picker.placeUnder(colorButton);
+    colorButton.setAttribute("aria-expanded", String(event.newState === "open"));
   });
 
   const editButton = button({ class: "dg-pill", "data-action": "edit", onClick: () => onEdit() }, "Edit").render();
   const element = el("header", { class: "dg-top" }, [
+    picker.element,
     el("div", { class: "dg-top__hello" }, [hello, today]),
     el("nav", { class: "dg-top__actions", "aria-label": "Dashboard" }, [
       colorButton,
@@ -60,12 +73,21 @@ export function createHeader({ onEdit, onAdd, onTidy, onSettings }) {
 
   return {
     element,
-    update({ now, name, locale, color }) {
+    /** `colorDay` is the day whose colors are showing, when it isn't today. */
+    update({ now, name, locale, color, colorDay = null }) {
       hello.textContent = greeting(now, name);
       const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(now);
       today.textContent = `${date} · week ${isoWeek(now)}`;
       swatch.style.background = color;
       hex.textContent = color;
+      day.textContent = colorDay
+        ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(colorDay)
+        : "";
+      day.hidden = !colorDay;
+      colorButton.title = colorDay
+        ? `The colors of ${day.textContent}: pick another day`
+        : "Today's colors: pick another day";
+      picker.update({ selected: colorDay ?? now, today: now });
     },
     setEditing(editing) {
       editButton.textContent = editing ? "Done" : "Edit";
