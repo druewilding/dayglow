@@ -125,7 +125,7 @@ describe("loading events", () => {
     expect(events.map((event) => event.title)).toContain("Declined thing");
   });
 
-  it("lists calendars, the main one first", async () => {
+  it("lists calendars, the main one first, then by name in the language asked for", async () => {
     const fetchJson = vi.fn().mockResolvedValue({
       items: [
         { id: "b", summary: "Birthdays" },
@@ -133,11 +133,11 @@ describe("loading events", () => {
         { id: "a", summary: "Work", summaryOverride: "Ärbejde" },
       ],
     });
-    expect((await listCalendars({ google: fakeGoogle(), fetchJson })).map((c) => c.label)).toEqual([
-      "Drue",
-      "Birthdays",
-      "Ärbejde",
-    ]);
+    const labels = async (locale) =>
+      (await listCalendars({ google: fakeGoogle(), fetchJson, locale })).map((c) => c.label);
+    // In English, Ä sorts like A; in Danish, like Æ, after Z
+    expect(await labels("en")).toEqual(["Drue", "Ärbejde", "Birthdays"]);
+    expect(await labels("da")).toEqual(["Drue", "Birthdays", "Ärbejde"]);
   });
 });
 
