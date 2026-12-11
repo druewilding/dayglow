@@ -142,4 +142,12 @@ Put its tests in `test/unit/widgets/<type>/`, and a stand-in for any service it 
 
 ## Releasing
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` …). Release please keeps a pull request open with the next version and changelog; merging it makes a release, and deploy please puts that release on GitHub Pages. Open dashboards notice within the hour and reload themselves. Update please keeps the dependencies up to date once a month.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` …). Release please runs when you ask it to (**Actions → Release please → Run workflow**). It opens a pull request with the next version and changelog. Merge that, then run release please again: it makes the release, and deploy please puts that release on GitHub Pages. Open dashboards notice within the hour and reload themselves. Update please keeps the dependencies up to date once a month.
+
+### Setting up the repo
+
+Once, on GitHub, before the first release:
+
+1. **Settings → Secrets and variables → Actions**: add `RELEASE_PLEASE_TOKEN` and `UPDATE_PLEASE_TOKEN`. They're personal access tokens, so the releases and pull requests they make start the other workflows, which GitHub's own token can't do.
+2. **Settings → Pages**: set **Source** to **GitHub Actions**.
+3. **Settings → Environments → github-pages → Deployment branches and tags**: add a rule for the **Tag** `v*`. Releases are deployed from their tags, like `v1.0.0`, and the environment only lets `main` deploy until then.

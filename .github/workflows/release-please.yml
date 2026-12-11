@@ -1,9 +1,9 @@
 name: Release please
 
+# Run by hand when you're ready (Actions → Release please → Run workflow):
+# the first run opens a pull request with the next version and changelog, and
+# running it again once that's merged makes the release, which deploys itself.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
