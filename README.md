@@ -36,7 +36,7 @@ Google needs to know dayglow is allowed to ask. Once:
 
 1. In [Google Cloud](https://console.cloud.google.com/), make a project (or use one you have) and turn on the **Google Calendar API**.
 2. Set up the **OAuth consent screen**: an External app in testing is fine, with yourself as a test user.
-3. Under **Credentials**, create an **OAuth client ID** of type **Web application**, with `https://www.druewilding.com` (and `http://localhost:5173` for development) as **authorized JavaScript origins**.
+3. Under **Credentials**, create an **OAuth client ID** of type **Web application**, with `https://www.druewilding.com` (and `http://localhost:6871` for development) as **authorized JavaScript origins**.
 4. Paste the client ID into **Settings → Connections**, and **Connect Google**.
 
 dayglow only asks to read calendars. Google's sign-in from a page like this lasts an hour; after that the calendar keeps showing what it had, and offers to reconnect.
@@ -47,7 +47,7 @@ A work Google account's admin may not allow apps like this. If so, a personal ac
 
 ```sh
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:6871, reloads as you edit
 npm test             # unit tests (Vitest)
 npm run test:e2e     # in a real browser (Playwright), against the built site
 npm run lint         # ESLint, fixing what it can
