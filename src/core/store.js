@@ -61,6 +61,7 @@ export function normalizeConfig(raw) {
   const connections = isObject(raw.connections) ? raw.connections : {};
   const appearance = isObject(raw.appearance) ? raw.appearance : {};
   const text = (value) => (typeof value === "string" ? value : "");
+  const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value ?? "") ? value : "");
 
   return {
     version: CONFIG_VERSION,
@@ -73,8 +74,9 @@ export function normalizeConfig(raw) {
       mode: ["auto", "dark", "light"].includes(appearance.mode) ? appearance.mode : "auto",
       motion: appearance.motion !== false,
       name: text(appearance.name),
-      // Another day's colors, as "2041-06-03", or "" to follow today
-      colorDay: /^\d{4}-\d{2}-\d{2}$/.test(appearance.colorDay ?? "") ? appearance.colorDay : "",
+      // Another day's colors, as "2041-06-03", or "" to follow today; and the day it was picked, as it lasts until midnight
+      colorDay: day(appearance.colorDay),
+      colorDayPickedOn: day(appearance.colorDayPickedOn),
     },
   };
 }

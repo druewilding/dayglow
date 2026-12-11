@@ -34,6 +34,20 @@ test.describe("a first visit", () => {
     await page.goto("./?date=2026-06-21");
     await expect(page.locator(".dg-swatch__hex")).toHaveText(getDailyColor(new Date(2026, 5, 21)));
   });
+
+  test("understands yesterday, today, tomorrow and random", async ({ page }) => {
+    const hex = page.locator(".dg-swatch__hex");
+    await page.goto("./?date=yesterday");
+    await expect(hex).toHaveText(getDailyColor(new Date(2026, 11, 10)));
+    await page.goto("./?date=tomorrow");
+    await expect(hex).toHaveText(getDailyColor(new Date(2026, 11, 12)));
+    await expect(page.locator(".dg-swatch__day")).toHaveText("12 Dec 2026");
+    await page.goto("./?date=today");
+    await expect(hex).toHaveText(getDailyColor(new Date(2026, 11, 11)));
+    await expect(page.locator(".dg-swatch__day")).toBeHidden();
+    await page.goto("./?date=random");
+    await expect(page.locator(".dg-swatch__day")).toHaveText(/20\d\d$/);
+  });
 });
 
 test.describe("the color calendar", () => {

@@ -39,14 +39,14 @@ function withAllDefaults(config, registry) {
  * @param {Storage} options.storage
  * @param {ReturnType<import("./core/registry.js").createRegistry>} options.registry
  * @param {ReturnType<import("./core/google.js").createGoogleAuth>} options.google
- * @param {Date} [options.themeDate] - Show another day's colors (from ?date= in the address)
+ * @param {(now: Date) => Date | null} [options.themeDay] - The day whose colors to show, null for today (from ?date= in the address)
  */
 export function createApp({
   root,
   storage,
   registry,
   google,
-  themeDate,
+  themeDay,
   fetchJson = defaultFetchJson,
   window: win = window,
 }) {
@@ -59,10 +59,14 @@ export function createApp({
   let theme;
   let editing = false;
   // ?date= in the address shows that day, until another day is picked
-  let previewDate = themeDate;
+  let addressDay = themeDay;
 
-  /** The day whose colors to show, or null for today. */
-  const colorDay = () => previewDate ?? parseDate(store.get().appearance.colorDay);
+  /** The day whose colors to show, or null for today. A picked day lasts until midnight. */
+  function colorDay(now = new Date()) {
+    if (addressDay) return addressDay(now);
+    const { colorDay: day, colorDayPickedOn } = store.get().appearance;
+    return colorDayPickedOn === dayKey(now) ? parseDate(day) : null;
+  }
 
   function applyTheme() {
     const { appearance } = store.get();
@@ -128,9 +132,10 @@ export function createApp({
       }, "layout"),
     onSettings: () => openAppSettings(app),
     onPickDay: (date) => {
-      previewDate = undefined;
+      addressDay = undefined;
       store.update((config) => {
         config.appearance.colorDay = date ? dayKey(date) : "";
+        config.appearance.colorDayPickedOn = date ? dayKey(new Date()) : "";
       }, "appearance");
     },
   });
@@ -174,6 +179,13 @@ export function createApp({
   // A new day: new colors, everywhere
   watchDay(
     () => {
+      // A picked day lasts until midnight
+      if (store.get().appearance.colorDayPickedOn) {
+        store.update((config) => {
+          config.appearance.colorDay = "";
+          config.appearance.colorDayPickedOn = "";
+        }, "appearance");
+      }
       applyTheme();
       board.redrawAll();
       drawHeader();

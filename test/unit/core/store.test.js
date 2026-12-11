@@ -54,7 +54,7 @@ describe("normalizeConfig", () => {
       version: CONFIG_VERSION,
       widgets: [],
       connections: { github: { token: "" }, google: { clientId: "" } },
-      appearance: { mode: "auto", motion: true, name: "", colorDay: "" },
+      appearance: { mode: "auto", motion: true, name: "", colorDay: "", colorDayPickedOn: "" },
     });
   });
 

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { monthGrid, randomDay, sameDay, stepMonth } from "../../../src/core/days.js";
+import { dayFromAddress, monthGrid, randomDay, sameDay, stepMonth } from "../../../src/core/days.js";
 
 describe("monthGrid", () => {
   it("starts December 2026 on a Tuesday, one place in from Monday", () => {
@@ -46,5 +46,32 @@ describe("sameDay", () => {
   it("ignores the time of day", () => {
     expect(sameDay(new Date(2026, 11, 11, 1), new Date(2026, 11, 11, 23))).toBe(true);
     expect(sameDay(new Date(2026, 11, 11), new Date(2026, 11, 12))).toBe(false);
+  });
+});
+
+describe("dayFromAddress", () => {
+  const now = new Date(2026, 11, 11, 14);
+
+  it("takes a date", () => {
+    expect(dayFromAddress("2041-06-03")(now)).toEqual(new Date(2041, 5, 3));
+  });
+
+  it("takes yesterday, today and tomorrow, which move on with the days", () => {
+    expect(dayFromAddress("yesterday")(now)).toEqual(new Date(2026, 11, 10));
+    expect(dayFromAddress("today")(now)).toBeNull();
+    expect(dayFromAddress("tomorrow")(now)).toEqual(new Date(2026, 11, 12));
+    expect(dayFromAddress("Tomorrow")(new Date(2026, 11, 31, 23))).toEqual(new Date(2027, 0, 1));
+  });
+
+  it("picks a random day this century once, and keeps it", () => {
+    const random = vi.fn(() => 0.5);
+    const day = dayFromAddress("random", random);
+    expect(day(now)).toEqual(randomDay(0.5));
+    expect(day(new Date(2026, 11, 12))).toEqual(randomDay(0.5));
+    expect(random).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores anything else", () => {
+    for (const value of [null, "", "someday", "constructor", "2026-13"]) expect(dayFromAddress(value)).toBeNull();
   });
 });

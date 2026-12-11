@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createApp } from "../../src/app.js";
+import { dayFromAddress } from "../../src/core/days.js";
 import { normalizeConfig, saveConfig, STORAGE_KEY } from "../../src/core/store.js";
 import { buildTheme } from "../../src/core/theme.js";
 import { widgets } from "../../src/widgets/index.js";
 
-function start(config) {
+function start(config, { themeDay } = {}) {
   localStorage.clear();
   if (config) saveConfig(localStorage, normalizeConfig(config));
   const root = document.createElement("div");
@@ -19,7 +20,7 @@ function start(config) {
     google,
     fetchJson,
     window,
-    themeDate: new Date(2026, 11, 11),
+    themeDay,
   });
   return { app, root };
 }
@@ -54,6 +55,36 @@ describe("the app", () => {
     [...root.querySelectorAll(".dg-days button")].find((button) => button.textContent === "Today").click();
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).appearance.colorDay).toBe("");
     expect(fill()).toBe(buildTheme(new Date(2026, 11, 11), document.documentElement.dataset.mode).fill);
+  });
+
+  it("goes back to today's colors at midnight", async () => {
+    vi.setSystemTime(new Date(2026, 11, 11, 23, 59, 50));
+    const { root } = start();
+    [...root.querySelectorAll(".dg-days__day")].find((day) => day.textContent === "3").click();
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(
+      buildTheme(new Date(2026, 11, 3), "dark").palette.color
+    );
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(root.querySelector(".dg-swatch__hex").textContent).toBe(
+      buildTheme(new Date(2026, 11, 12), "dark").palette.color
+    );
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).appearance.colorDay).toBe("");
+  });
+
+  it("forgets a day picked on another day, say if the browser was closed overnight", () => {
+    start({ appearance: { colorDay: "2026-12-03", colorDayPickedOn: "2026-12-10" } });
+    expect(document.querySelector(".dg-swatch__hex").textContent).toBe(
+      buildTheme(new Date(2026, 11, 11), "dark").palette.color
+    );
+  });
+
+  it("shows the day in the address, which moves on at midnight if it's a word", async () => {
+    vi.setSystemTime(new Date(2026, 11, 11, 23, 59, 50));
+    const { root } = start(undefined, { themeDay: dayFromAddress("tomorrow") });
+    const hex = () => root.querySelector(".dg-swatch__hex").textContent;
+    expect(hex()).toBe(buildTheme(new Date(2026, 11, 12), "dark").palette.color);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(hex()).toBe(buildTheme(new Date(2026, 11, 13), "dark").palette.color);
   });
 
   it("saves defaults for new cards, so 'now' stays the moment they were added", () => {
