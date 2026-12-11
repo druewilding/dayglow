@@ -22,7 +22,7 @@ Add as many as you like, of each. **Edit** lets you drag them by their heading, 
 
 ## Your data stays in your browser
 
-There's no server and no account. Your setup, tokens and all, is kept in your browser's `localStorage`, so a work computer and a home computer each have their own dashboard. To copy one to another computer, use **Settings → Backup → Export**, then **Import** on the other. Tokens are left out of exports unless you tick the box.
+There's no server and no account. Your setup, tokens and all, is kept in your browser's `localStorage`, so a work computer and a home computer each have their own dashboard. To copy one to another computer, use **Settings → Backup → Export**, then **Import** on the other. Tokens and the Google client ID are left out of exports unless you tick the box.
 
 The only places dayglow talks to are the ones your widgets need: Open-Meteo for the weather, GitHub for pull requests, and Google for your calendar.
 

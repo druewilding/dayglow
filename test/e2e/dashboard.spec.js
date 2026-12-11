@@ -296,7 +296,7 @@ test.describe("settings", () => {
   test("export a dashboard and import it elsewhere, without tokens unless asked", async ({ page, browser }) => {
     await startWith(page, {
       widgets: [{ id: "gh", type: "github", x: 2, y: 1, w: 5, h: 6, settings: { show: "mine", title: "Mine" } }],
-      connections: { github: { token: "ghp_secret" } },
+      connections: { github: { token: "ghp_secret" }, google: { clientId: "client.apps.googleusercontent.com" } },
     });
     await page.goto("./");
     await page.locator('[data-action="settings"]').click();
@@ -321,6 +321,7 @@ test.describe("settings", () => {
     const imported = await savedConfig(other);
     expect(imported.widgets[0]).toMatchObject({ x: 2, y: 1, settings: { title: "Mine" } });
     expect(imported.connections.github.token).toBe("");
+    expect(imported.connections.google.clientId).toBe("");
     await other.close();
   });
 });

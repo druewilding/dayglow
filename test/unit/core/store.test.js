@@ -140,14 +140,9 @@ describe("export and import", () => {
     const exported = exportConfig(config(), registry, { now: new Date("2026-12-11T12:00:00Z") });
     expect(exported).toMatchObject({ app: "dayglow", exportedAt: "2026-12-11T12:00:00.000Z", includesSecrets: false });
     expect(exported.config.connections.github.token).toBe("");
+    expect(exported.config.connections.google.clientId).toBe("");
     expect(exported.config.widgets[0].settings).toEqual({ label: "Hi" });
-    expect(JSON.stringify(exported)).not.toMatch(/shh|ghp_secret/);
-  });
-
-  it("keeps the Google client ID, which isn't a secret", () => {
-    expect(exportConfig(config(), registry).config.connections.google.clientId).toBe(
-      "client.apps.googleusercontent.com"
-    );
+    expect(JSON.stringify(exported)).not.toMatch(/shh|ghp_secret|googleusercontent/);
   });
 
   it("includes secrets when asked", () => {
@@ -159,6 +154,7 @@ describe("export and import", () => {
     const original = config();
     withoutSecrets(original, registry);
     expect(original.connections.github.token).toBe("ghp_secret");
+    expect(original.connections.google.clientId).toBe("client.apps.googleusercontent.com");
   });
 
   it("imports what it exported", () => {
@@ -166,10 +162,12 @@ describe("export and import", () => {
     expect(importConfig(text, normalizeConfig({}))).toEqual(config());
   });
 
-  it("keeps this computer's token when the file doesn't have one", () => {
+  it("keeps this computer's token and client ID when the file doesn't have them", () => {
     const text = JSON.stringify(exportConfig(config(), registry));
-    const here = normalizeConfig({ connections: { github: { token: "mine" } } });
-    expect(importConfig(text, here).connections.github.token).toBe("mine");
+    const here = normalizeConfig({ connections: { github: { token: "mine" }, google: { clientId: "my-client" } } });
+    const imported = importConfig(text, here);
+    expect(imported.connections.github.token).toBe("mine");
+    expect(imported.connections.google.clientId).toBe("my-client");
   });
 
   it("says what's wrong with files that aren't exports", () => {

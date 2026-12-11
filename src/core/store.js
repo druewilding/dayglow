@@ -100,6 +100,7 @@ export function saveConfig(storage, config) {
 export function withoutSecrets(config, registry) {
   const copy = structuredClone(config);
   copy.connections.github.token = "";
+  copy.connections.google.clientId = "";
   for (const item of copy.widgets) {
     const definition = registry.get(item.type);
     for (const key of definition ? secretKeys(definition) : []) delete item.settings[key];
@@ -125,8 +126,8 @@ export function exportFileName(now = new Date()) {
 
 /**
  * Reads an exported file (as text or parsed). Anything the file leaves out,
- * like the GitHub token in an export without secrets, is kept from the
- * current setup, so importing never logs you out.
+ * like the GitHub token and Google client ID in an export without secrets,
+ * is kept from the current setup, so importing never logs you out.
  */
 export function importConfig(input, current) {
   let parsed = input;

@@ -199,7 +199,7 @@ function connectionsPanel({ store, google, refreshUsing }, close) {
   }).render();
   const clientId = el("input", {
     class: "klods-input",
-    type: "text",
+    type: "password",
     id: "dg-google-client",
     value: connections.google.clientId,
     autocomplete: "off",
@@ -344,7 +344,7 @@ function appearancePanel({ store }) {
 }
 
 function backupPanel({ store, registry }, close) {
-  const secrets = checkbox({ label: "Include my tokens (keep the file somewhere safe)" }).render();
+  const secrets = checkbox({ label: "Include my tokens and client ID (keep the file somewhere safe)" }).render();
   const fileInput = el("input", { type: "file", accept: "application/json,.json", hidden: true }).render();
 
   fileInput.addEventListener("change", async () => {
