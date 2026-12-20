@@ -34,16 +34,16 @@
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
-    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "daily-color": "^4.3.0",
-    "klods-css": "^2.2.1",
-    "klods-js": "^4.2.0"
+    "klods-css": "^2.4.1",
+    "klods-js": "^4.4.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "eslint-config-plus-prettier": "6.0.1",
     "happy-dom": "21.0.4",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   },
   "private": true,
