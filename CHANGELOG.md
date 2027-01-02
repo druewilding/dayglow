@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.1](https://github.com/druewilding/dayglow/compare/v1.0.0...v1.0.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* Move the New Year countdown on to the next one after New Year's Day ([#9](https://github.com/druewilding/dayglow/issues/9)) ([eaa73eb](https://github.com/druewilding/dayglow/commit/eaa73eb8c9e9fe264d9dca8661a5e8b7b7fe484c))
+
+
+### Chores
+
+* Sort the .gitignore alphabetically ([#6](https://github.com/druewilding/dayglow/issues/6)) ([59e72e0](https://github.com/druewilding/dayglow/commit/59e72e019dbe33b805203e569c2606129bdcb0c8))
+* Update dependencies ([#8](https://github.com/druewilding/dayglow/issues/8)) ([ce6cc4f](https://github.com/druewilding/dayglow/commit/ce6cc4f5d730144e916e969551996fa3bf68d95f))
+
+
+### Continuous Integration
+
+* Make the release when a release please pull request is merged ([#5](https://github.com/druewilding/dayglow/issues/5)) ([79eb1e8](https://github.com/druewilding/dayglow/commit/79eb1e8357c38fa4092e8eb90c789ced5d765d3f))
+* Use the shared workflows from druewilding/workflows ([#7](https://github.com/druewilding/dayglow/issues/7)) ([2a7e279](https://github.com/druewilding/dayglow/commit/2a7e27946447866ea68f35b03fb4f5802c1da017))
+
 ## 1.0.0 (2026-12-11)
 
 
