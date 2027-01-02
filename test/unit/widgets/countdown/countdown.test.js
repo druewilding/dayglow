@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { NeedsSetup } from "../../../../src/core/widget.js";
-import countdown, { nextNewYear, timeUntil } from "../../../../src/widgets/countdown/index.js";
+import countdown, { countdownTarget, nextNewYear, timeUntil } from "../../../../src/widgets/countdown/index.js";
 
 describe("timeUntil", () => {
   it("counts down in days, hours, minutes and seconds", () => {
@@ -20,6 +20,23 @@ describe("timeUntil", () => {
 
 it("counts down to New Year to begin with", () => {
   expect(nextNewYear(new Date(2026, 11, 11))).toEqual(new Date(2027, 0, 1));
+});
+
+describe("countdownTarget", () => {
+  const newYear = { title: "New Year", target: "2027-01-01T00:00" };
+
+  it("celebrates New Year for a day, then moves on to the next one", () => {
+    expect(countdownTarget(newYear, new Date(2026, 11, 31, 23, 59))).toEqual(new Date(2027, 0, 1));
+    expect(countdownTarget(newYear, new Date(2027, 0, 1, 23, 59))).toEqual(new Date(2027, 0, 1));
+    expect(countdownTarget(newYear, new Date(2027, 0, 2))).toEqual(new Date(2028, 0, 1));
+    expect(countdownTarget(newYear, new Date(2029, 5, 1))).toEqual(new Date(2030, 0, 1));
+  });
+
+  it("leaves every other countdown where it is", () => {
+    const now = new Date(2027, 0, 2);
+    expect(countdownTarget({ ...newYear, title: "Moving day" }, now)).toEqual(new Date(2027, 0, 1));
+    expect(countdownTarget({ ...newYear, target: "2026-12-31T18:00" }, now)).toEqual(new Date(2026, 11, 31, 18));
+  });
 });
 
 const draw = (settings, now) => {

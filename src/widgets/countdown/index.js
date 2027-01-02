@@ -26,6 +26,20 @@ export function nextNewYear(now = new Date()) {
   return new Date(now.getFullYear() + 1, 0, 1);
 }
 
+const NEW_YEAR = "New Year";
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * When to count down to. The date is saved when the card is added, so a New
+ * Year countdown moves on to the next one, after a day of celebrating.
+ */
+export function countdownTarget({ title, target }, now) {
+  const date = parseDateTime(target);
+  if (!date || title !== NEW_YEAR || now - date < DAY) return date;
+  const isNewYear = date.getTime() === new Date(date.getFullYear(), 0, 1).getTime();
+  return isNewYear ? nextNewYear(now) : date;
+}
+
 const pad = (value) => String(value).padStart(2, "0");
 
 function unit(value, label) {
@@ -43,7 +57,7 @@ export default defineWidget({
   size: { w: 4, h: 3, minW: 2, minH: 2 },
   tickEvery: 1000,
   settings: [
-    { key: "title", label: "Counting down to", type: "text", default: "New Year", required: true },
+    { key: "title", label: "Counting down to", type: "text", default: NEW_YEAR, required: true },
     { key: "target", label: "When", type: "datetime", default: () => toDateTimeValue(nextNewYear()), required: true },
     { key: "emoji", label: "Emoji", type: "text", default: "🎆" },
     {
@@ -59,7 +73,7 @@ export default defineWidget({
   ],
   title: (settings) => settings.title || "Countdown",
   render(root, { settings, now, locale }) {
-    const target = parseDateTime(settings.target);
+    const target = countdownTarget(settings, now);
     if (!target) throw new NeedsSetup("When is it? Choose a date to count down to.");
     const left = timeUntil(target, now);
     const name = settings.title || "it";
@@ -69,7 +83,7 @@ export default defineWidget({
 
     let content;
     if (left.past) {
-      const justNow = now.getTime() - target.getTime() < 24 * 60 * 60 * 1000;
+      const justNow = now.getTime() - target.getTime() < DAY;
       content = el("div", { class: "countdown countdown--done" }, [
         emoji,
         el("p", { class: "countdown__headline" }, justNow ? `It's ${name}!` : name),
